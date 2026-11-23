@@ -26,8 +26,8 @@
 .ambient-canvas {
   background-color: #08090c;
   background-image:
-    radial-gradient(circle at 85% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.05) 0%, transparent 45%);
+    radial-gradient(circle at 85% 10%, rgba(45, 212, 191, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.05) 0%, transparent 45%);
 }
 
 .glass-card {
@@ -56,17 +56,17 @@
 
 .glass-input:focus {
   background: #11141b;
-  border-color: rgba(212, 175, 55, 0.65);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+  border-color: rgba(45, 212, 191, 0.65);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
   outline: none;
 }
 
 .btn-glow {
-  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
   color: #090a0f;
   font-weight: 800;
   box-shadow:
-    0 10px 24px -6px rgba(212, 175, 55, 0.35),
+    0 10px 24px -6px rgba(45, 212, 191, 0.35),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
   transition: all 0.18s ease;
 }
@@ -74,7 +74,7 @@
 .btn-glow:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow:
-    0 14px 28px -5px rgba(212, 175, 55, 0.5),
+    0 14px 28px -5px rgba(45, 212, 191, 0.5),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
   filter: brightness(1.06);
 }
@@ -87,6 +87,7 @@
 
 :root {
   color-scheme: dark;
+  --brand: #2dd4bf;
 }
 
 html {
@@ -94,14 +95,14 @@ html {
 }
 
 ::selection {
-  background: rgba(212, 175, 55, 0.35);
+  background: rgba(45, 212, 191, 0.35);
   color: #ffffff;
 }
 
 /* גלילה דקורטיבית */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
+  scrollbar-color: rgba(45, 212, 191, 0.35) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -110,12 +111,12 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.28);
+  background: rgba(45, 212, 191, 0.28);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.5);
+  background: rgba(45, 212, 191, 0.5);
 }
 
 ::-webkit-scrollbar-track {
@@ -124,7 +125,7 @@ html {
 
 /* טקסט עם גרדיאנט זהב */
 .text-gold-gradient {
-  background: linear-gradient(120deg, #fde68a 0%, #d4af37 50%, #b8860b 100%);
+  background: linear-gradient(120deg, #ccfbf1 0%, #2dd4bf 50%, #0d9488 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -137,19 +138,19 @@ html {
 
 .glass-card-hover:hover {
   transform: translateY(-2px);
-  border-color: rgba(212, 175, 55, 0.22);
+  border-color: rgba(45, 212, 191, 0.22);
   box-shadow:
     0 24px 60px -14px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(212, 175, 55, 0.08),
+    0 0 0 1px rgba(45, 212, 191, 0.08),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
 }
 
 /* רקע נוסף עם הילה זוהרת */
 .ambient-canvas {
-  background-color: #07080b;
+  background-color: #050816;
   background-image:
-    radial-gradient(circle at 85% 8%, rgba(212, 175, 55, 0.10) 0%, transparent 42%),
-    radial-gradient(circle at 12% 88%, rgba(59, 130, 246, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 8%, rgba(45, 212, 191, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.015) 0%, transparent 60%);
   background-attachment: fixed;
 }
