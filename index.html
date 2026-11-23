@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ימות AI" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>ממשק ניהול מענה טלפוני AI | ימות המשיח</title>
+    <meta name="description" content="מערכת ניהול הגדרות, קולות, שעות פעילות וחיבור שלוחות למענה טלפוני חכם מבוסס בינה מלאכותית בימות המשיח." />
+    <meta property="og:title" content="ממשק ניהול מענה טלפוני AI | ימות המשיח" />
+    <meta property="og:description" content="מערכת ניהול הגדרות, קולות, שעות פעילות וחיבור שלוחות למענה טלפוני חכם מבוסס בינה מלאכותית בימות המשיח." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var KEY = 'yemot_ai_sw_purged_v5';
+          if (!localStorage.getItem(KEY) && 'serviceWorker' in navigator) {
+            localStorage.setItem(KEY, '1');
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              var hadSw = regs.length > 0;
+              Promise.all(regs.map(function (r) { return r.unregister(); }))
+                .then(function () {
+                  if ('caches' in window) {
+                    return caches.keys().then(function (keys) {
+                      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                    });
+                  }
+                })
+                .then(function () {
+                  if (hadSw) window.location.reload();
+                });
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

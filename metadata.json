@@ -1,0 +1,8 @@
+{
+  "name": "ממשק ניהול מענה טלפוני AI - ימות המשיח",
+  "description": "מערכת ניהול הגדרות, קולות, שעות פעילות וחיבור שלוחות למענה טלפוני חכם מבוסס בינה מלאכותית בימות המשיח.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
