@@ -1,0 +1,1466 @@
+{
+  "0772023014": {
+    "id": "0772023014",
+    "name": "יצחק שמח מושקוביץ",
+    "tokenSalt": "635804c3dcd36fa57cf8f8aaa8d4bae6",
+    "tokenHash": "795725c99f7a6dafa357dfd41443d9e6edaf2978409574b5f38be57f20c89015",
+    "yemotNumber": "0772023014",
+    "dailyCallLimit": 200,
+    "callsToday": 1,
+    "lastCallDay": "2026-11-19",
+    "yemotChatExt": "1",
+    "yemotAdminExt": "2",
+    "yemotSyncedAt": "2026-11-20T06:43:48.429Z",
+    "updatedAt": "2026-11-23T17:51:42.972Z",
+    "config": {
+      "enabled": true,
+      "role": "free_chat",
+      "businessName": "",
+      "businessInfo": "",
+      "customInstructions": "",
+      "topicsMode": "all",
+      "topics": [],
+      "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+      "style": "warm",
+      "voice": {
+        "provider": "google",
+        "name": "he-IL-Wavenet-B",
+        "speakingRate": 1
+      },
+      "greeting": "שלום, אני רובי בוט, במה תרצה שנעסוק היום?",
+      "goodbye": "תודה רבה ולהתראות.",
+      "consentMessage": "",
+      "access": {
+        "mode": "all",
+        "numbers": []
+      },
+      "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+      "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+      "schedule": {
+        "enabled": false,
+        "tz": "Asia/Jerusalem",
+        "days": [
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": false,
+            "from": "08:00",
+            "to": "20:00"
+          }
+        ]
+      },
+      "tools": {
+        "email": true,
+        "fax": false,
+        "images": true
+      },
+      "maxMinutes": 10,
+      "useNikud": false,
+      "yemotChatExt": "1",
+      "yemotAdminExt": "2",
+      "notificationEmail": "",
+      "autoSyncYemot": false,
+      "handsFreeMode": true,
+      "handsFreeAutoStopSec": 6,
+      "roleParams": {
+        "receptionist": {
+          "ownerName": "",
+          "ownerTitle": "מנהל המשרד",
+          "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+          "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+          "faqAnswers": "",
+          "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+          "sendSummaryNote": true
+        },
+        "sales": {
+          "productsCatalog": "",
+          "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+          "currentPromo": "",
+          "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+          "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+          "persuasionStyle": "charismatic"
+        },
+        "customer_service": {
+          "supportedServices": "",
+          "troubleshootingGuide": "",
+          "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+          "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+          "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+          "empathyLevel": "high"
+        },
+        "free_chat": {
+          "botPersonaName": "רובי",
+          "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+          "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+          "contentFilterLevel": "strict_kosher",
+          "conversationMode": "warm_friend"
+        }
+      }
+    },
+    "extensions": {
+      "1": {
+        "enabled": true,
+        "role": "free_chat",
+        "businessName": "",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "all",
+        "topics": [],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "warm",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Wavenet-B",
+          "speakingRate": 1
+        },
+        "greeting": "שלום, אני רובי בוט, במה תרצה שנעסוק היום?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": true
+        },
+        "maxMinutes": 10,
+        "useNikud": false,
+        "yemotChatExt": "1",
+        "yemotAdminExt": "2",
+        "notificationEmail": "",
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 6,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "",
+            "ownerTitle": "מנהל המשרד",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "high"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          }
+        }
+      }
+    },
+    "memory": {},
+    "extensionMemories": {
+      "1": {}
+    },
+    "yemotPassword": "317304103"
+  },
+  "0772222672": {
+    "id": "0772222672",
+    "name": "יצחק שמחה מושקוביץ",
+    "tokenSalt": "317b4f54cc7f868bf37d139bd01d631a",
+    "tokenHash": "a8f672388b27bb6963c53deea42d826a40a673437ba5c242263f7f15daf5ca33",
+    "yemotNumber": "0772222672",
+    "dailyCallLimit": 200,
+    "callsToday": 0,
+    "lastCallDay": "2026-11-18",
+    "yemotChatExt": "2",
+    "yemotAdminExt": "3",
+    "yemotSyncedAt": "2026-11-23T18:21:53.374Z",
+    "updatedAt": "2026-11-23T18:21:53.374Z",
+    "config": {
+      "enabled": true,
+      "role": "free_chat",
+      "businessName": "",
+      "businessInfo": "",
+      "customInstructions": "",
+      "topicsMode": "all",
+      "topics": [],
+      "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+      "style": "warm",
+      "voice": {
+        "provider": "google",
+        "name": "he-IL-Wavenet-B",
+        "speakingRate": 1
+      },
+      "greeting": "שלום, אני רובי, במה אפשר לעזור?",
+      "goodbye": "תודה רבה ולהתראות.",
+      "consentMessage": "",
+      "access": {
+        "mode": "all",
+        "numbers": []
+      },
+      "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+      "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+      "schedule": {
+        "enabled": false,
+        "tz": "Asia/Jerusalem",
+        "days": [
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": false,
+            "from": "08:00",
+            "to": "20:00"
+          }
+        ]
+      },
+      "tools": {
+        "email": true,
+        "fax": false,
+        "images": true
+      },
+      "maxMinutes": 10,
+      "useNikud": false,
+      "yemotChatExt": "2",
+      "yemotAdminExt": "3",
+      "notificationEmail": "",
+      "autoSyncYemot": false,
+      "handsFreeMode": true,
+      "handsFreeAutoStopSec": 6,
+      "roleParams": {
+        "receptionist": {
+          "ownerName": "",
+          "ownerTitle": "מנהל המשרד",
+          "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+          "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+          "faqAnswers": "",
+          "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+          "sendSummaryNote": true
+        },
+        "sales": {
+          "productsCatalog": "",
+          "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+          "currentPromo": "",
+          "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+          "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+          "persuasionStyle": "charismatic"
+        },
+        "customer_service": {
+          "supportedServices": "",
+          "troubleshootingGuide": "",
+          "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+          "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+          "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+          "empathyLevel": "high"
+        },
+        "free_chat": {
+          "botPersonaName": "רובי",
+          "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+          "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+          "contentFilterLevel": "strict_kosher",
+          "conversationMode": "warm_friend"
+        }
+      }
+    },
+    "extensions": {
+      "2": {
+        "enabled": true,
+        "role": "free_chat",
+        "businessName": "",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "all",
+        "topics": [],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "warm",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Wavenet-B",
+          "speakingRate": 1
+        },
+        "greeting": "שלום, אני רובי, במה אפשר לעזור?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": true
+        },
+        "maxMinutes": 10,
+        "useNikud": false,
+        "yemotChatExt": "2",
+        "yemotAdminExt": "3",
+        "notificationEmail": "",
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 6,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "",
+            "ownerTitle": "מנהל המשרד",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "high"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          }
+        }
+      }
+    },
+    "memory": {
+      "0533155447": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "שלום רובי, מה שלומך היום?"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "הכל מצוין, תודה ששאלת! מה קורה איתך? על מה בא לך לדבר היום?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "שלום מה נשמע"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "הכל ברוך השם מצוין, כיף לשמוע ממך שוב. מה שלומך אתה היום? יש איזה נושא מעניין שבא לך שנתעמק בו ביחד?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "שלום, מתי יכול להיות או מתי אולי?"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "נשמע שיש לך שאלה שמסתובבת בראש, אבל נקטעת קצת באמצע. על מה חשבת? מתי \"אולי\" או \"יכול להיות\"? אני איתך, ספר לי."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "אתה יכול לתור תמונות אולי?"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אה, אני מבין שאתה שואל אם אני יכול ליצור או להראות תמונות. אז ככה, אני בעיקר מדבר איתך, אין לי כאן מסך להציג תמונות, אבל יש לי דמיון די מפותח! אם תתאר לי משהו במילים, אני יכול לצייר לך את זה פה בראש. מה חשבת לראות?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "אני רוצה שתצרף לי תמונות ותשלח לי את זה למייל."
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אה, הבנתי אותך. הקטע הוא שאני מדבר איתך עכשיו בשיחת טלפון קולית, ואין לי אפשרות לשלוח מיילים או קבצים. אבל תגיד, איזה סוג של תמונה היית רוצה לראות? אולי אוכל לתאר לך אותה במילים בצורה כל כך מוחשית שפשוט תראה אותה בעיני הרוח."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "אתה יכול יש לנו מיילים, אני יודע."
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני מבין למה אתה מתכוון, אבל המערכת שלנו פה בשיחה בנויה רק לדיבור קולי ולא לשליחת מיילים. אז אם יש נושא מסוים שהתמונה עליו, אתה מוזמן לספר לי ואני אצייר לך אותו במילים. מה היית רוצה שאנצייר?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "שלום, אני שמה."
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אהלן, ברוך השם אני כאן איתך. שמעתי אותך, אז איזה סיפור או נושא מעניין תרצה שנקשקש עליו עכשיו?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "אוצה שתיצרו לי שירות וישלחו לי אותו למייל."
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני ממש מבין שאתה רוצה שאשלח לך משהו למייל, אבל כמו שאמרתי, אנחנו בשיחת טלפון קולית ואין לי כאן אופציה לשלוח מיילים. אבל תגיד, איזה שירות או רעיון מעניין היית רוצה שנדבר עליו ונפתח אותו כאן בשיחה?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "לפני מספר ימים יצרתי קשר עם חברת לחם מייל, אבל שלחתי מייל לצורך קביעת פגישה תמונה אבל יש לכם מייל."
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אה, הבנתי עכשיו, פנית אליהם במייל בקשר לפגישה. רק שים לב שאני רובי, עוזר קולי שפה איתך בטלפון, ואני לא קשור לחברת לחם מייל. אז לשלוח לך לכאן מיילים אני לצערי לא יכול. אבל אם יש משהו שאנחנו יכולים לפתור או לדבר עליו ממש כאן בשיחה, אני לגמרי איתך."
+            }
+          ]
+        }
+      ],
+      "0529998877": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "היי,קבוצת,תמונות,שירים,וסרטונים,אתה,יכול,לצור,ולשלוח,לי,למייל."
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "בשמחה רבה! אני יכול ליצור עבורך תמונות מרהיבות, שירים מיוחדים ואפילו סרטונים, ולשלוח את הכל ישר למייל שלך. \n\nרק תגיד לי איזה קובץ או יצירה תרצה שנתחיל איתם, ואני מיד מפעיל את מקלדת המייל כדי שנוכל לשלוח את זה אליך!"
+            }
+          ]
+        }
+      ]
+    },
+    "extensionMemories": {
+      "2": {
+        "0533155447": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום רובי, מה שלומך היום?"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הכל מצוין, תודה ששאלת! מה קורה איתך? על מה בא לך לדבר היום?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום מה נשמע"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הכל ברוך השם מצוין, כיף לשמוע ממך שוב. מה שלומך אתה היום? יש איזה נושא מעניין שבא לך שנתעמק בו ביחד?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום, מתי יכול להיות או מתי אולי?"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "נשמע שיש לך שאלה שמסתובבת בראש, אבל נקטעת קצת באמצע. על מה חשבת? מתי \"אולי\" או \"יכול להיות\"? אני איתך, ספר לי."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אתה יכול לתור תמונות אולי?"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אה, אני מבין שאתה שואל אם אני יכול ליצור או להראות תמונות. אז ככה, אני בעיקר מדבר איתך, אין לי כאן מסך להציג תמונות, אבל יש לי דמיון די מפותח! אם תתאר לי משהו במילים, אני יכול לצייר לך את זה פה בראש. מה חשבת לראות?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אני רוצה שתצרף לי תמונות ותשלח לי את זה למייל."
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אה, הבנתי אותך. הקטע הוא שאני מדבר איתך עכשיו בשיחת טלפון קולית, ואין לי אפשרות לשלוח מיילים או קבצים. אבל תגיד, איזה סוג של תמונה היית רוצה לראות? אולי אוכל לתאר לך אותה במילים בצורה כל כך מוחשית שפשוט תראה אותה בעיני הרוח."
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אתה יכול יש לנו מיילים, אני יודע."
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני מבין למה אתה מתכוון, אבל המערכת שלנו פה בשיחה בנויה רק לדיבור קולי ולא לשליחת מיילים. אז אם יש נושא מסוים שהתמונה עליו, אתה מוזמן לספר לי ואני אצייר לך אותו במילים. מה היית רוצה שאנצייר?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום, אני שמה."
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אהלן, ברוך השם אני כאן איתך. שמעתי אותך, אז איזה סיפור או נושא מעניין תרצה שנקשקש עליו עכשיו?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אוצה שתיצרו לי שירות וישלחו לי אותו למייל."
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני ממש מבין שאתה רוצה שאשלח לך משהו למייל, אבל כמו שאמרתי, אנחנו בשיחת טלפון קולית ואין לי כאן אופציה לשלוח מיילים. אבל תגיד, איזה שירות או רעיון מעניין היית רוצה שנדבר עליו ונפתח אותו כאן בשיחה?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "לפני מספר ימים יצרתי קשר עם חברת לחם מייל, אבל שלחתי מייל לצורך קביעת פגישה תמונה אבל יש לכם מייל."
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אה, הבנתי עכשיו, פנית אליהם במייל בקשר לפגישה. רק שים לב שאני רובי, עוזר קולי שפה איתך בטלפון, ואני לא קשור לחברת לחם מייל. אז לשלוח לך לכאן מיילים אני לצערי לא יכול. אבל אם יש משהו שאנחנו יכולים לפתור או לדבר עליו ממש כאן בשיחה, אני לגמרי איתך."
+              }
+            ]
+          }
+        ],
+        "0529998877": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "היי,קבוצת,תמונות,שירים,וסרטונים,אתה,יכול,לצור,ולשלוח,לי,למייל."
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "בשמחה רבה! אני יכול ליצור עבורך תמונות מרהיבות, שירים מיוחדים ואפילו סרטונים, ולשלוח את הכל ישר למייל שלך. \n\nרק תגיד לי איזה קובץ או יצירה תרצה שנתחיל איתם, ואני מיד מפעיל את מקלדת המייל כדי שנוכל לשלוח את זה אליך!"
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "0533155447": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום רובי, מה שלומך היום?"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הכל מצוין, תודה ששאלת! מה קורה איתך? על מה בא לך לדבר היום?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "yemotPassword": "317304103"
+  },
+  "0772610845": {
+    "id": "0772610845",
+    "name": "יצחק שמחה מושקוביץ",
+    "tokenSalt": "08a9dc0767a4a4692cf94380506c82b6",
+    "tokenHash": "59a7255648ae1521b7552a8336d0ec71a9ae26e6178ed777600e7fbfca672383",
+    "yemotNumber": "0772610845",
+    "dailyCallLimit": 200,
+    "callsToday": 8,
+    "lastCallDay": "2026-11-23",
+    "yemotChatExt": "1",
+    "yemotAdminExt": "2",
+    "yemotSyncedAt": "2026-11-18T00:18:28.729Z",
+    "updatedAt": "2026-11-23T18:04:38.860Z",
+    "config": {
+      "enabled": true,
+      "role": "receptionist",
+      "businessName": "M-1000",
+      "businessInfo": "",
+      "customInstructions": "",
+      "topicsMode": "allowed",
+      "topics": [
+        "רק מה שמזכיר אנושי היה משוחח עם לקוחות, טכני בלבד, בלי שאלות או תשובות שלא קשורות ישירות לעסק.",
+        "יצירת תמונות שירים סרטונים קבצים וכדומה אסורה בהחלט! עבור הלקוח! כי אתה רק מזכיר, ואתה לא יכול ולא מיועד לזה!",
+        "דיבור שיחת חולין כגון חדשות פוליטיקה ושיחה חברית אסורה בהחלט, כי אתה רק מזכיר!"
+      ],
+      "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+      "style": "brief",
+      "voice": {
+        "provider": "google",
+        "name": "he-IL-Chirp3-HD-Enceladus",
+        "speakingRate": 1
+      },
+      "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
+      "goodbye": "תודה רבה ולהתראות.",
+      "consentMessage": "",
+      "access": {
+        "mode": "all",
+        "numbers": []
+      },
+      "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+      "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+      "schedule": {
+        "enabled": false,
+        "tz": "Asia/Jerusalem",
+        "days": [
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": false,
+            "from": "08:00",
+            "to": "20:00"
+          }
+        ]
+      },
+      "tools": {
+        "email": true,
+        "fax": false,
+        "images": false
+      },
+      "maxMinutes": 15,
+      "useNikud": true,
+      "yemotChatExt": "1",
+      "yemotAdminExt": "2",
+      "notificationEmail": "",
+      "autoSyncYemot": false,
+      "handsFreeMode": true,
+      "handsFreeAutoStopSec": 4,
+      "roleParams": {
+        "receptionist": {
+          "ownerName": "משה לייב פרידמן",
+          "ownerTitle": "מנהל כללי",
+          "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+          "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+          "faqAnswers": "",
+          "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+          "sendSummaryNote": true
+        },
+        "sales": {
+          "productsCatalog": "",
+          "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+          "currentPromo": "",
+          "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+          "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+          "persuasionStyle": "charismatic"
+        },
+        "customer_service": {
+          "supportedServices": "",
+          "troubleshootingGuide": "",
+          "refundWarrantyPolicy": "",
+          "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+          "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+          "empathyLevel": "practical"
+        },
+        "free_chat": {
+          "botPersonaName": "רובי",
+          "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+          "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+          "contentFilterLevel": "strict_kosher",
+          "conversationMode": "warm_friend"
+        }
+      }
+    },
+    "extensions": {
+      "1": {
+        "enabled": true,
+        "role": "receptionist",
+        "businessName": "M-1000",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "allowed",
+        "topics": [
+          "רק מה שמזכיר אנושי היה משוחח עם לקוחות, טכני בלבד, בלי שאלות או תשובות שלא קשורות ישירות לעסק.",
+          "יצירת תמונות שירים סרטונים קבצים וכדומה אסורה בהחלט! עבור הלקוח! כי אתה רק מזכיר, ואתה לא יכול ולא מיועד לזה!",
+          "דיבור שיחת חולין כגון חדשות פוליטיקה ושיחה חברית אסורה בהחלט, כי אתה רק מזכיר!"
+        ],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "brief",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Chirp3-HD-Enceladus",
+          "speakingRate": 1
+        },
+        "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": false
+        },
+        "maxMinutes": 15,
+        "useNikud": true,
+        "yemotChatExt": "1",
+        "yemotAdminExt": "2",
+        "notificationEmail": "",
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 4,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "משה לייב פרידמן",
+            "ownerTitle": "מנהל כללי",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "practical"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          }
+        }
+      },
+      "root": {
+        "enabled": true,
+        "role": "receptionist",
+        "businessName": "M-1000",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "allowed",
+        "topics": [
+          "רק מה שמזכיר אנושי היה משוחח עם לקוחות, טכני בלבד, בלי שאלות או תשובות שלא קשורות ישירות לעסק.",
+          "יצירת תמונות סרטונים שירים קבצים וכדומה ללקוח, אסורה בהחלט! כי אתה רק מזכיר של החברה  וכביכול אין לך בכלל אפשרות ליצור את הדברים האלו!",
+          "דיבור שיחת חולין, כגון חדשות פוליטיקה, וכל דבר שאינו קשור לחברה, ולעבודתך בתור מזכיר, אסורה בהחלט! כי אתה סך הכל מזכיר!"
+        ],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "brief",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Chirp3-HD-Enceladus",
+          "speakingRate": 1
+        },
+        "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": false
+        },
+        "maxMinutes": 15,
+        "useNikud": true,
+        "yemotChatExt": "root",
+        "yemotAdminExt": "2",
+        "notificationEmail": "",
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 4,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "משה לייב פרידמן",
+            "ownerTitle": "מנהל כללי",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "practical"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          }
+        }
+      }
+    },
+    "memory": {},
+    "extensionMemories": {
+      "1": {},
+      "root": {}
+    },
+    "yemotPassword": "317304103"
+  },
+  "0772636908": {
+    "id": "0772636908",
+    "name": "מנחם גלקופ",
+    "tokenSalt": "86cc064a9e848ea6d96d37401dd2f700",
+    "tokenHash": "4b9d1faa8387a1704b2fce138738ab5eb16dd14c36236ca2cce985337a391d89",
+    "yemotNumber": "0772636908",
+    "yemotPassword": "112233",
+    "dailyCallLimit": 200,
+    "callsToday": 0,
+    "lastCallDay": "2026-11-23",
+    "yemotChatExt": "1",
+    "yemotAdminExt": "",
+    "yemotSyncedAt": "2026-11-23T16:51:40.752Z",
+    "config": {
+      "enabled": true,
+      "role": "receptionist",
+      "businessName": "",
+      "businessInfo": "",
+      "customInstructions": "",
+      "topicsMode": "all",
+      "topics": [],
+      "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+      "style": "formal",
+      "voice": {
+        "provider": "google",
+        "name": "he-IL-Chirp3-HD-Enceladus",
+        "speakingRate": 1.15
+      },
+      "greeting": "שלום, איך אפשר לעזור?",
+      "goodbye": "תודה רבה ולהתראות.",
+      "consentMessage": "",
+      "access": {
+        "mode": "all",
+        "numbers": []
+      },
+      "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+      "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+      "schedule": {
+        "enabled": false,
+        "tz": "Asia/Jerusalem",
+        "days": [
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": false,
+            "from": "08:00",
+            "to": "20:00"
+          }
+        ]
+      },
+      "tools": {
+        "email": true,
+        "fax": false,
+        "images": false
+      },
+      "maxMinutes": 15,
+      "useNikud": false,
+      "yemotChatExt": "1",
+      "yemotAdminExt": "",
+      "notificationEmail": "mmg@adag.co.il",
+      "autoSyncYemot": false,
+      "handsFreeMode": true,
+      "handsFreeAutoStopSec": 4,
+      "roleParams": {
+        "receptionist": {
+          "ownerName": "מנחם גלקופף",
+          "ownerTitle": "מנהל המשרד",
+          "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+          "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+          "faqAnswers": "מגיב לפניות בין עשר בערב לשתיים עשרה בלילה.",
+          "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+          "sendSummaryNote": true
+        },
+        "sales": {
+          "productsCatalog": "",
+          "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+          "currentPromo": "",
+          "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+          "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+          "persuasionStyle": "charismatic"
+        },
+        "customer_service": {
+          "supportedServices": "",
+          "troubleshootingGuide": "",
+          "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+          "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+          "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+          "empathyLevel": "high"
+        },
+        "free_chat": {
+          "botPersonaName": "רובי",
+          "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+          "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+          "contentFilterLevel": "strict_kosher",
+          "conversationMode": "warm_friend"
+        }
+      }
+    },
+    "extensions": {
+      "1": {
+        "enabled": true,
+        "role": "receptionist",
+        "businessName": "",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "all",
+        "topics": [],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "formal",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Chirp3-HD-Enceladus",
+          "speakingRate": 1.15
+        },
+        "greeting": "שלום, איך אפשר לעזור?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": false
+        },
+        "maxMinutes": 15,
+        "useNikud": false,
+        "yemotChatExt": "1",
+        "yemotAdminExt": "",
+        "notificationEmail": "mmg@adag.co.il",
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 4,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "מנחם גלקופף",
+            "ownerTitle": "מנהל המשרד",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "מגיב לפניות בין עשר בערב לשתיים עשרה בלילה.",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "high"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          }
+        }
+      }
+    },
+    "memory": {},
+    "extensionMemories": {
+      "1": {}
+    },
+    "updatedAt": "2026-11-23T17:51:51.378Z"
+  }
+}
