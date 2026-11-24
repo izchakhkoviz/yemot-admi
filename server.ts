@@ -33,11 +33,12 @@ let cachedGcpAccessTokenExpiresAt = 0;
 let envKeyInvalidUntil = 0;
 
 function getGeminiApiKey(): string {
+  // מפתח Gemini קודם (זיהוי דיבור ותשובות AI). מפתח Cloud שמוגבל ל-Text-to-Speech בלבד לא מתאים לזה.
   const envKey = (
-    process.env.GOOGLE_CLOUD_API_KEY ||
-    process.env.GCP_API_KEY ||
     process.env.GEMINI_API_KEY ||
     process.env.GOOGLE_API_KEY ||
+    process.env.GCP_API_KEY ||
+    process.env.GOOGLE_CLOUD_API_KEY ||
     ''
   ).trim();
   // מפתח מהסביבה (Render) קודם. המפתח הקשיח נשאר רק כגיבוי זמני ללא סביבה.
