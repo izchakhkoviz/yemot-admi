@@ -1,3 +1,5 @@
+  const candidateVoiceNames = [`he-IL-Chirp3-HD-${prebuiltVoice}`];
+
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -34,12 +36,12 @@ function getGeminiApiKey(): string {
     process.env.GOOGLE_API_KEY ||
     ''
   ).trim();
-  if (envKey && envKey.startsWith('AQ.')) return envKey;
+  // מפתח מהסביבה (Render) קודם. המפתח הקשיח נשאר רק כגיבוי זמני ללא סביבה.
+  if (envKey && Date.now() >= envKeyInvalidUntil) return envKey;
   if (FALLBACK_GEMINI_KEY && Date.now() >= geminiKeyInvalidUntil) {
     return FALLBACK_GEMINI_KEY;
   }
-  if (envKey && Date.now() >= envKeyInvalidUntil) return envKey;
-  return FALLBACK_GEMINI_KEY;
+  return envKey || FALLBACK_GEMINI_KEY;
 }
 
 function getGoogleGenAiEndpoint(modelName: string, apiKey: string): string {
@@ -468,31 +470,6 @@ const VOICES: Array<{
     spokenName: 'תמר לאומדיה אישה ישראלית אנושית אנרגטית ומזמינה',
     category: 'studio_female',
   },
-  // קולות קלאסיים בעברית (ממופים לקולות גוגל סטודיו אנושיים)
-  {
-    name: 'he-IL-Wavenet-B',
-    label: 'סטודיו קלאסי B (Iapetus) — גבר ישראלי אנושי עמוק ורשמי',
-    spokenName: 'סטודיו קלאסי בי גבר ישראלי עמוק ורשמי',
-    category: 'classic',
-  },
-  {
-    name: 'he-IL-Wavenet-D',
-    label: 'סטודיו קלאסי D (Charon) — גבר ישראלי אנושי טבעי ושיחתי',
-    spokenName: 'סטודיו קלאסי די גבר ישראלי טבעי ושיחתי',
-    category: 'classic',
-  },
-  {
-    name: 'he-IL-Wavenet-A',
-    label: 'סטודיו קלאסי A (Aoede) — אישה ישראלית אנושית נעימה וברורה',
-    spokenName: 'סטודיו קלאסי איי אישה ישראלית נעימה וברורה',
-    category: 'classic',
-  },
-  {
-    name: 'he-IL-Wavenet-C',
-    label: 'סטודיו קלאסי C (Leda) — אישה ישראלית אנושית רשמית ורהוטה',
-    spokenName: 'סטודיו קלאסי סי אישה ישראלית רשמית ורהוטה',
-    category: 'classic',
-  },
 ];
 
 const DEFAULT_DAYS = Array.from({ length: 7 }, (_, i) => ({
@@ -633,7 +610,7 @@ const SEED_TENANTS: Record<string, StoredTenant> = {
     config: mergeConfigWithDefaults({
       role: 'free_chat',
       style: 'warm',
-      voice: { name: 'he-IL-Wavenet-A', speakingRate: 0.8 },
+      voice: { name: 'he-IL-Chirp3-HD-Aoede', speakingRate: 0.8 },
       greeting: 'שלום, אני רובי בוט, במה תרצה שנעסוק היום?',
       yemotChatExt: '1',
       yemotAdminExt: '2',
@@ -658,7 +635,7 @@ const SEED_TENANTS: Record<string, StoredTenant> = {
     config: mergeConfigWithDefaults({
       role: 'free_chat',
       style: 'warm',
-      voice: { name: 'he-IL-Wavenet-A', speakingRate: 1.0 },
+      voice: { name: 'he-IL-Chirp3-HD-Aoede', speakingRate: 1.0 },
       greeting: 'שלום, אני רובי, במה אפשר לעזור?',
       yemotChatExt: '2',
       yemotAdminExt: '3',
@@ -2440,8 +2417,8 @@ async function synthesizeGoogleCloudTts(
   const clampedRate = Math.min(1.35, Math.max(0.75, Number(speakingRate) || 1.0));
   const candidateVoiceNames = [
     `he-IL-Chirp3-HD-${prebuiltVoice}`,
-    isMale ? 'he-IL-Wavenet-B' : 'he-IL-Wavenet-A',
-    isMale ? 'he-IL-Wavenet-D' : 'he-IL-Wavenet-C',
+    isMale ? 'he-IL-Chirp3-HD-Iapetus' : 'he-IL-Chirp3-HD-Aoede',
+    isMale ? 'he-IL-Chirp3-HD-Charon' : 'he-IL-Chirp3-HD-Leda',
   ];
 
   const chunks = splitTextIntoSentenceChunks(cleanText, 480);
@@ -2517,48 +2494,18 @@ async function fetchGoogleTranslateHebrewTts(
   prebuiltVoice = 'Charon',
   speakingRate = 1.0
 ): Promise<{ buf: Buffer; mime: string; isStudioHuman?: boolean }> {
-  // Primary Engine A: Genuine Google AI Studio Gemini TTS (30 distinct human voices with breathing & natural Hebrew prosody)
-  try {
-    const studioRes = await synthesizeGeminiStudioTts(cleanText, prebuiltVoice, speakingRate);
-    return { ...studioRes, isStudioHuman: true };
-  } catch {
-    // Continue to Google Cloud TTS Chirp3-HD / WaveNet
+  // מנוע יחיד ויציב: Google Cloud Text-to-Speech, קולות Chirp3-HD בלבד (טבעיים).
+  // אין מעבר אוטומטי לקול אחר באמצע שיחה: אותו קול אם מנסים שוב.
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const cloudRes = await synthesizeGoogleCloudTts(cleanText, prebuiltVoice, speakingRate);
+      return { ...cloudRes, isStudioHuman: true };
+    } catch (err) {
+      lastErr = err;
+    }
   }
-
-  // Primary Engine B: Google Cloud Text-to-Speech API (Chirp3-HD & WaveNet Hebrew LINEAR16 WAV — works natively on Cloud Run without ffmpeg!)
-  try {
-    const cloudRes = await synthesizeGoogleCloudTts(cleanText, prebuiltVoice, speakingRate);
-    return { ...cloudRes, isStudioHuman: true };
-  } catch {
-    // Continue to Edge Neural Hebrew TTS
-  }
-
-  // Secondary Engine: High-definition 16kHz Edge Neural Hebrew TTS (AvriNeural / HilaNeural with custom vocal tract formant & EQ)
-  try {
-    const res = await synthesizeEdgeNeuralHebrewTts(cleanText, prebuiltVoice, speakingRate);
-    return { ...res, isStudioHuman: true };
-  } catch {
-    // Last-resort fallback to Google Translate TTS
-  }
-
-  const chunks = splitTextIntoSentenceChunks(cleanText, 185);
-  const bufs = await Promise.all(
-    chunks.map(async (chunk) => {
-      const url =
-        'https://translate.googleapis.com/translate_tts?ie=UTF-8&q=' +
-        encodeURIComponent(chunk) +
-        '&tl=he&client=tw-ob';
-      const r = await fetch(url, { signal: AbortSignal.timeout(4500) });
-      if (!r.ok) {
-        throw new Error(`TTS HTTP ${r.status}`);
-      }
-      return Buffer.from(await r.arrayBuffer());
-    })
-  );
-  const rawMp3 = Buffer.concat(bufs);
-  const profile = NEURAL_VOICE_PROFILES[prebuiltVoice] || NEURAL_VOICE_PROFILES.Aoede;
-  const wavRes = await convertMp3ToTelephonyWav(rawMp3, profile.eq, profile.formantRatio ?? 1.0);
-  return { ...wavRes, isStudioHuman: false };
+  throw lastErr || new Error('Chirp3-HD TTS failed');
 }
 
 async function synthesizeSpeechAudio(
@@ -2775,98 +2722,74 @@ async function transcribeCallerAudio(
   yemotToken?: string,
   remoteWavPath?: string
 ): Promise<string> {
-  const tasks: Array<Promise<string>> = [];
-
+  // מנוע אחד בכל פעם לפי הסדר (בלי מירוץ בין מנועים, בלי שירות חיצוני איטי).
+  if (!buf || buf.length <= 200) return '';
+  const sttPrompt =
+    'תמלל את הדיבור בהקלטה לעברית מדויקת. החזר אך ורק את המילים שנאמרו, בלי הסברים, בלי מרכאות ובלי חותמות זמן. אם אין דיבור כלל, החזר EMPTY';
   const apiKey = getGeminiApiKey();
-  if (apiKey && buf && buf.length > 200) {
-    const base64Audio = buf.toString('base64');
-    const sttPrompt =
-      'חלץ והחזר אך ורק את המילים בעברית שנאמרו בהקלטה (ללא חותמות זמן כמו 00:00 וללא שום הסבר או מרכאות). אם אין דיבור כלל החזר EMPTY';
+  const models = (process.env.STT_MODELS || 'gemini-2.5-flash-lite,gemini-2.5-flash')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
 
-    // Race gemini-3.5-transcribe (~700ms!) and gemini-3.5-flash-lite (~650ms with thinkingBudget:0!) in parallel via Vertex AI / Gemini!
-    for (const modelName of ['gemini-3.5-transcribe', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview']) {
-      tasks.push(
-        (async () => {
-          const r = await fetch(getGoogleGenAiEndpoint(modelName, apiKey), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [
-                {
-                  role: 'user',
-                  parts: [
-                    { inlineData: { mimeType: 'audio/wav', data: base64Audio } },
-                    { text: sttPrompt },
-                  ],
-                },
-              ],
-              ...(modelName !== 'gemini-3.5-transcribe'
-                ? { generationConfig: { thinkingConfig: { thinkingBudget: 0 } } }
-                : {}),
-            }),
-            signal: AbortSignal.timeout(4500),
-          });
-          if (!r.ok) {
-            if (r.status === 401) markGeminiKeyInvalidIfFallback(apiKey, 401);
-            throw new Error(`STT ${modelName} HTTP ${r.status}`);
-          }
-          const j = (await r.json()) as {
-            candidates?: Array<{
-              content?: { parts?: Array<{ text?: string; thought?: boolean }> };
-            }>;
-          };
-          const part0 = j.candidates?.[0]?.content?.parts?.find(
-            (p) => !p.thought && typeof p.text === 'string'
-          );
-          const candidateText = part0?.text || '';
-          const cleaned = cleanTranscriptionText(candidateText);
-          if (cleaned) {
-            return cleaned;
-          }
-          // CRITICAL: Always throw on empty so Promise.any waits for other parallel STT engines that succeeded!
-          throw new Error(`Empty transcription from ${modelName}`);
-        })()
-      );
+  if (apiKey) {
+    for (const modelName of models) {
+      try {
+        const r = await fetch(getGoogleGenAiEndpoint(modelName, apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { inlineData: { mimeType: 'audio/wav', data: buf.toString('base64') } },
+                  { text: sttPrompt },
+                ],
+              },
+            ],
+            generationConfig: { temperature: 0, thinkingConfig: { thinkingBudget: 0 } },
+          }),
+          signal: AbortSignal.timeout(4500),
+        });
+        if (!r.ok) {
+          if (r.status === 401) markGeminiKeyInvalidIfFallback(apiKey, 401);
+          continue;
+        }
+        const j = (await r.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+        };
+        const part0 = j.candidates?.[0]?.content?.parts?.find(
+          (p) => !p.thought && typeof p.text === 'string'
+        );
+        const cleaned = cleanTranscriptionText(part0?.text || '');
+        if (cleaned) return cleaned;
+      } catch {
+        // נסה את המודל הבא
+      }
     }
   }
 
-  // Parallel Engine 2: Google Cloud Speech-to-Text API (he-IL, works with Cloud API key or Cloud Run Service Account token)
-  if (buf && buf.length > 200 && Date.now() >= googleCloudSttDisabledUntil) {
-    tasks.push(
-      (async () => {
-        const cloudKey = getGoogleCloudApiKey();
-        const accessToken = cloudKey ? '' : await getGcpAccessToken();
-        if (!cloudKey && !accessToken) {
-          throw new Error('No Cloud credentials for Google Speech-to-Text');
-        }
-        const url = cloudKey
-          ? `https://speech.googleapis.com/v1/speech:recognize?key=${encodeURIComponent(cloudKey)}`
-          : 'https://speech.googleapis.com/v1/speech:recognize';
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (accessToken) {
-          headers.Authorization = `Bearer ${accessToken}`;
-        }
-        const r = await fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            config: {
-              languageCode: 'he-IL',
-              enableAutomaticPunctuation: true,
-            },
-            audio: {
-              content: buf.toString('base64'),
-            },
-          }),
-          signal: AbortSignal.timeout(4000),
-        });
-        if (!r.ok) {
-          const errText = await r.text().catch(() => '');
-          if (r.status === 403 && (errText.includes('SERVICE_DISABLED') || errText.includes(' has not been used in project '))) {
-            googleCloudSttDisabledUntil = Date.now() + 5 * 60 * 1000;
-          }
-          throw new Error(`Cloud STT HTTP ${r.status}`);
-        }
+  // גיבוי: Google Cloud Speech-to-Text (אותו מפתח Google Cloud)
+  try {
+    const cloudKey = getGoogleCloudApiKey();
+    const accessToken = cloudKey ? '' : await getGcpAccessToken();
+    if (cloudKey || accessToken) {
+      const url = cloudKey
+        ? `https://speech.googleapis.com/v1/speech:recognize?key=${encodeURIComponent(cloudKey)}`
+        : 'https://speech.googleapis.com/v1/speech:recognize';
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      const r = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          config: { languageCode: 'he-IL', enableAutomaticPunctuation: true },
+          audio: { content: buf.toString('base64') },
+        }),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (r.ok) {
         const j = (await r.json()) as {
           results?: Array<{ alternatives?: Array<{ transcript?: string }> }>;
         };
@@ -2875,49 +2798,13 @@ async function transcribeCallerAudio(
           .join(' ')
           .trim();
         const cleaned = cleanTranscriptionText(transcript);
-        if (cleaned) {
-          return cleaned;
-        }
-        throw new Error('Cloud STT returned empty');
-      })()
-    );
-  }
-
-  // Parallel Engine 3: Yemot Timlul STT service
-  if (yemotToken && remoteWavPath) {
-    tasks.push(
-      (async () => {
-        const cleanWav = remoteWavPath.startsWith('/') ? remoteWavPath : '/' + remoteWavPath;
-        const url =
-          'https://timlul-sq7x.onrender.com/transcribe?' +
-          new URLSearchParams({
-            ApiCallId: 'stt_' + Date.now(),
-            token: yemotToken,
-            M: '/ApiRecords',
-            path: 'ApiRecords',
-            txt: 'no',
-            K1: cleanWav,
-          });
-        const r = await fetch(url, { signal: AbortSignal.timeout(6500) });
-        if (!r.ok) throw new Error(`Timlul HTTP ${r.status}`);
-        const raw = (await r.text()).trim();
-        const m = raw.match(/^read=t-([^.=]+?)\.m-1078/);
-        const extracted = cleanTranscriptionText(m ? m[1] : '');
-        if (extracted) {
-          return extracted;
-        }
-        throw new Error('Timlul returned empty');
-      })()
-    );
-  }
-
-  if (tasks.length === 0) return '';
-
-  try {
-    return await Promise.any(tasks);
+        if (cleaned) return cleaned;
+      }
+    }
   } catch {
-    return '';
+    // אין תמלול
   }
+  return '';
 }
 
 interface AiToolCall {
@@ -3283,7 +3170,7 @@ async function executeMediaOrEmailTool(
   originalUserText: string
 ): Promise<string> {
   const toEmail = String(args.to || '').replace(/\s+/g, '').trim();
-  const voiceName = cfg.voice?.name || 'he-IL-Wavenet-B';
+  const voiceName = cfg.voice?.name || 'he-IL-Chirp3-HD-Iapetus';
 
   try {
     if (toolName === 'send_notification_to_owner') {
@@ -3816,7 +3703,7 @@ async function toYemotMessages(
   if (tenant.yemotNumber && tenant.yemotPassword) {
     try {
       const yemotToken = `${tenant.yemotNumber}:${tenant.yemotPassword}`;
-      const voiceName = cfg.voice?.name || 'he-IL-Wavenet-B';
+      const voiceName = cfg.voice?.name || 'he-IL-Chirp3-HD-Iapetus';
       const speakingRate = cfg.voice?.speakingRate ?? 1.0;
 
       if (isStaticGreeting) {
@@ -4439,7 +4326,7 @@ async function startServer() {
         ensureCachedGreetingOnYemot(
           yemotToken,
           greetingText,
-          updated.voice?.name || 'he-IL-Wavenet-A',
+          updated.voice?.name || 'he-IL-Chirp3-HD-Aoede',
           updated.voice?.speakingRate ?? 1.0
         ).catch(() => {});
       }
@@ -5786,8 +5673,8 @@ async function startServer() {
       ext: k === 'root' ? 'main' : k,
       role: v.role,
       roleLabel: PRESETS[v.role]?.label || v.role,
-      voice: v.voice?.name || 'he-IL-Wavenet-A',
-      voiceName: v.voice?.name || 'he-IL-Wavenet-A',
+      voice: v.voice?.name || 'he-IL-Chirp3-HD-Aoede',
+      voiceName: v.voice?.name || 'he-IL-Chirp3-HD-Aoede',
       businessName: v.businessName || '',
       greeting: v.greeting || '',
       enabled: v.enabled,
@@ -6168,8 +6055,8 @@ async function startServer() {
           roleLabel: PRESETS[cfg.role]?.label || cfg.role,
           style: cfg.style,
           styleLabel: STYLE_NAMES_HE[cfg.style] || cfg.style,
-          voiceName: cfg.voice?.name || 'he-IL-Wavenet-A',
-          voiceLabel: voiceObj?.label || cfg.voice?.name || 'he-IL-Wavenet-A',
+          voiceName: cfg.voice?.name || 'he-IL-Chirp3-HD-Aoede',
+          voiceLabel: voiceObj?.label || cfg.voice?.name || 'he-IL-Chirp3-HD-Aoede',
           speakingRate: cfg.voice?.speakingRate ?? 1.0,
           useNikud: Boolean(cfg.useNikud),
           handsFreeMode: cfg.handsFreeMode !== false,
