@@ -201,3 +201,20 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* תג זיהוי גרסה: מציג את תווית הבנייה בפינה, כדי לדעת איזו גרסה רצה */
+body::after {
+  content: "build: v13-voice-fix";
+  position: fixed;
+  bottom: 6px;
+  left: 8px;
+  z-index: 9999;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: monospace;
+  color: #0b1020;
+  background: #2dd4bf;
+  opacity: 0.85;
+  pointer-events: none;
+}

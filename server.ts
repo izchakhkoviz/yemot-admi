@@ -18,6 +18,8 @@ const MASTER_REGISTRY_TOKEN = '0772023014:317304103';
 const VERTEX_PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || '339287195904';
 const FALLBACK_GEMINI_KEY = 'AQ.Ab8RN6JpF4tlvnyWvjGCMY06SBwoP2laKRizrycHjHr6xi6M6A';
 const CURRENT_SERVER_VERSION = 'v12';
+// תווית בנייה לזיהוי הגרסה שרצה (לא משפיעה על לוגיקת הסנכרון)
+const APP_BUILD_LABEL = 'v13-voice-fix';
 let activeTunnelOrigin = '';
 let deployedCloudRunIsV8 = false;
 let geminiKeyInvalidUntil = 0;
@@ -1866,9 +1868,9 @@ function getTtsHash(text: string, voiceName: string, speakingRate = 1.0): string
   const prebuilt = mapVoiceToGeminiPrebuilt(voiceName);
   const clampedRate = Math.min(1.35, Math.max(0.75, Number(speakingRate) || 1.0));
   return (
-    'v10_' +
+    'v13_' +
     createHash('sha1')
-      .update(`v10:${prebuilt}:${clampedRate}:${text.trim()}`)
+      .update(`v13:${prebuilt}:${clampedRate}:${text.trim()}`)
       .digest('hex')
       .slice(0, 12)
   );
@@ -2514,14 +2516,14 @@ async function synthesizeSpeechAudio(
   const prebuiltVoice = mapVoiceToGeminiPrebuilt(voiceName);
   const clampedRate = Math.min(1.35, Math.max(0.75, Number(speakingRate) || 1.0));
   const hash = getTtsHash(fullText, prebuiltVoice, clampedRate);
-  const cacheKey = `v12:${prebuiltVoice}:${clampedRate}:${fullText}`;
+  const cacheKey = `v13:${prebuiltVoice}:${clampedRate}:${fullText}`;
   const cached = ttsAudioCache.get(cacheKey);
   if (cached) {
     return cached;
   }
 
   // Check persistent disk cache so saved prompts, greetings & voice previews survive server restarts with zero cost
-  const diskPath = TTS_DISK_CACHE_DIR ? path.join(TTS_DISK_CACHE_DIR, `tts12_${hash}.wav`) : null;
+  const diskPath = TTS_DISK_CACHE_DIR ? path.join(TTS_DISK_CACHE_DIR, `tts13_${hash}.wav`) : null;
   if (diskPath && fs.existsSync(diskPath)) {
     try {
       const diskBuf = fs.readFileSync(diskPath);
@@ -2602,7 +2604,7 @@ async function ensureCachedGreetingOnYemot(
   speakingRate = 1.0
 ): Promise<string> {
   const hash = getTtsHash(text, voiceName, speakingRate);
-  const remoteBase = `/ApiAudio/greet12_${hash}`;
+  const remoteBase = `/ApiAudio/greet13_${hash}`;
   const sysNum = yemotToken.split(':')[0];
   const cacheKey = `${sysNum}:${remoteBase}`;
   if (uploadedGreetingsOnYemot.has(cacheKey)) {
@@ -2615,7 +2617,7 @@ async function ensureCachedGreetingOnYemot(
 }
 
 // Synthesize telephone admin menu prompts ONCE in the professional studio male voice (Orus)
-// and save them permanently as a stored recording on Yemot (ivr2:/ApiAudio/adm12_<hash>.wav) to save costs and time!
+// and save them permanently as a stored recording on Yemot (ivr2:/ApiAudio/adm13_<hash>.wav) to save costs and time!
 const ADMIN_STUDIO_VOICE = 'he-IL-Chirp3-HD-Orus';
 const ADMIN_STUDIO_RATE = 1.03;
 
@@ -2628,7 +2630,7 @@ async function toCachedAdminMessages(
   if (yemotToken && yemotToken.includes(':')) {
     try {
       const hash = getTtsHash(clean, ADMIN_STUDIO_VOICE, ADMIN_STUDIO_RATE);
-      const remoteBase = `/ApiAudio/adm12_${hash}`;
+      const remoteBase = `/ApiAudio/adm13_${hash}`;
       const sysNum = yemotToken.split(':')[0];
       const cacheKey = `${sysNum}:${remoteBase}`;
       if (!uploadedGreetingsOnYemot.has(cacheKey)) {
@@ -6133,6 +6135,7 @@ async function startServer() {
   app.get('/api/version', (_req, res) => {
     res.json({
       version: CURRENT_SERVER_VERSION,
+      build: APP_BUILD_LABEL,
       tunnelOrigin: activeTunnelOrigin || null,
       publicOrigin: getPublicOrigin(),
       deployedCloudRunIsV8,
