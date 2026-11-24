@@ -576,10 +576,7 @@ const extKeyToSlug = (ext?: string): string =>
 
 const ymClean = (t: string) =>
   String(t ?? '')
-    // מסירים גרש/גרשיים בתוך מילים (צה"ל, ד"ר) בלי להפוך אותם לרווח, כדי שלא ייקראו אות-אות
-    .replace(/[\u05F3\u05F4"'`]/g, '')
-    // שומרים פיסוק שהקול קורא טבעית (נקודה, פסיק, שאלה, קריאה, נקודותיים); שאר הסימנים הופכים לרווח
-    .replace(/[^\p{L}\p{N}\s.,?!:;%]/gu, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim() || ' ';
 
@@ -2457,7 +2454,7 @@ async function synthesizeGoogleCloudTts(
               ...(isChirp ? {} : { speakingRate: clampedRate, pitch: (profile.pitchHz || 0) * 0.25 }),
             },
           }),
-          signal: AbortSignal.timeout(7000),
+          signal: AbortSignal.timeout(3000),
         });
 
         if (!r.ok) {
@@ -2499,18 +2496,13 @@ async function fetchGoogleTranslateHebrewTts(
 ): Promise<{ buf: Buffer; mime: string; isStudioHuman?: boolean }> {
   // מנוע יחיד ויציב: Google Cloud Text-to-Speech, קולות Chirp3-HD בלבד (טבעיים).
   // אין מעבר אוטומטי לקול אחר באמצע שיחה: אותו קול אם מנסים שוב.
-  // מנוע אחד בלבד (Chirp3-HD) לכל השיחות, כדי שהקול יישאר זהה תמיד.
-  // אין מעבר למנוע אחר (כמו Gemini), כי קולות של מנועים שונים נשמעים שונה זה מזה.
-  // במקרה של כשל זמני מנסים שוב על אותו מנוע, עם המתנה קצרה.
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const cloudRes = await synthesizeGoogleCloudTts(cleanText, prebuiltVoice, speakingRate);
       return { ...cloudRes, isStudioHuman: true };
     } catch (err) {
       lastErr = err;
-      console.warn(`Chirp3-HD TTS attempt ${attempt + 1} failed:`, (err as Error)?.message || err);
-      if (attempt < 2) await new Promise((r) => setTimeout(r, 800));
     }
   }
   throw lastErr || new Error('Chirp3-HD TTS failed');
@@ -4250,15 +4242,6 @@ async function startServer() {
       await call.id_list_message(
         await toYemotMessages(tenant, cfg, cfg.goodbye, callId, n++, createdAudioFiles, true)
       );
-      return call.hangup();
-    } catch (err) {
-      // רושמים את השגיאה המלאה (כולל מקור) כדי שנדע מה נשבר בשיחה, ואז מסיימים בנימוס
-      console.error('CHAT LOOP ERROR:', (err as Error)?.stack || err);
-      try {
-        await call.id_list_message([{ type: 'text', data: ymClean('מצטער, הייתה תקלה זמנית. נסה שוב בעוד רגע') }]);
-      } catch {
-        // ignore
-      }
       return call.hangup();
     } finally {
       for (const f of createdAudioFiles) {
