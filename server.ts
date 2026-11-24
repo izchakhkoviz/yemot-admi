@@ -4251,6 +4251,15 @@ async function startServer() {
         await toYemotMessages(tenant, cfg, cfg.goodbye, callId, n++, createdAudioFiles, true)
       );
       return call.hangup();
+    } catch (err) {
+      // רושמים את השגיאה המלאה (כולל מקור) כדי שנדע מה נשבר בשיחה, ואז מסיימים בנימוס
+      console.error('CHAT LOOP ERROR:', (err as Error)?.stack || err);
+      try {
+        await call.id_list_message([{ type: 'text', data: ymClean('מצטער, הייתה תקלה זמנית. נסה שוב בעוד רגע') }]);
+      } catch {
+        // ignore
+      }
+      return call.hangup();
     } finally {
       for (const f of createdAudioFiles) {
         yemotDeleteFile(yemotToken, f).catch(() => {});
