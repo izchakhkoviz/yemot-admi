@@ -2450,7 +2450,7 @@ async function synthesizeGoogleCloudTts(
               ...(isChirp ? {} : { speakingRate: clampedRate, pitch: (profile.pitchHz || 0) * 0.25 }),
             },
           }),
-          signal: AbortSignal.timeout(4500),
+          signal: AbortSignal.timeout(3000),
         });
 
         if (!r.ok) {
@@ -2746,7 +2746,7 @@ async function transcribeCallerAudio(
             ],
             generationConfig: { temperature: 0, thinkingConfig: { thinkingBudget: 0 } },
           }),
-          signal: AbortSignal.timeout(4500),
+          signal: AbortSignal.timeout(2500),
         });
         if (!r.ok) {
           if (r.status === 401) markGeminiKeyInvalidIfFallback(apiKey, 401);
@@ -2759,7 +2759,9 @@ async function transcribeCallerAudio(
           (p) => !p.thought && typeof p.text === 'string'
         );
         const cleaned = cleanTranscriptionText(part0?.text || '');
-        if (cleaned) return cleaned;
+        console.log(`[STT] ${modelName}: ${cleaned.slice(0, 120)}`);
+        // תשובה של תו בודד או שתיים היא כמעט תמיד רעש. עדיף לבקש מהמתקשר לחזור.
+        if (cleaned.length >= 3) return cleaned;
       } catch {
         // נסה את המודל הבא
       }
@@ -2783,7 +2785,7 @@ async function transcribeCallerAudio(
           config: { languageCode: 'he-IL', enableAutomaticPunctuation: true },
           audio: { content: buf.toString('base64') },
         }),
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(3000),
       });
       if (r.ok) {
         const j = (await r.json()) as {
@@ -2794,7 +2796,8 @@ async function transcribeCallerAudio(
           .join(' ')
           .trim();
         const cleaned = cleanTranscriptionText(transcript);
-        if (cleaned) return cleaned;
+        console.log(`[STT] cloud: ${cleaned.slice(0, 120)}`);
+        if (cleaned.length >= 3) return cleaned;
       }
     }
   } catch {
