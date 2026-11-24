@@ -18,6 +18,10 @@ const MASTER_REGISTRY_TOKEN = '0772023014:317304103';
 const VERTEX_PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || '339287195904';
 const FALLBACK_GEMINI_KEY = 'AQ.Ab8RN6JpF4tlvnyWvjGCMY06SBwoP2laKRizrycHjHr6xi6M6A';
 const CURRENT_SERVER_VERSION = 'v12';
+// זיהוי שקט בשלוחה (בלי צורך בסולמית): מינימום שניות דיבור - שניות שקט שמסיימות - מקסימום שניות.
+// אותן הגדרות נכתבות ל-ext.ini וגם מועברות להקלטה, כדי שלא יהיו שתי גרסאות סותרות.
+const VOICE_SILENCE = { minSec: 1, quietSec: 2, maxSec: 20 } as const;
+const VOICE_SILENCE_OPTION = `${VOICE_SILENCE.minSec}-${VOICE_SILENCE.quietSec}-${VOICE_SILENCE.maxSec}`;
 // תווית בנייה לזיהוי הגרסה שרצה (לא משפיעה על לוגיקת הסנכרון)
 const APP_BUILD_LABEL = 'v13-voice-fix';
 let activeTunnelOrigin = '';
@@ -1465,7 +1469,7 @@ export async function configureYemotExtensionFull(
   if (!isAdminExt) {
     // Eliminate the recording beep (M1166) and enable automatic silence detection (2s silence ends recording without #, min 2s window so caller isn't cut off before starting to speak)
     iniLines.push('api_record_beep=no');
-    iniLines.push('option_record=2-2-20');
+    iniLines.push(`option_record=${VOICE_SILENCE_OPTION}`);
     if (cfg.access?.mode === 'whitelist') {
       iniLines.push('white_list=yes');
       const wlPath = isRoot ? 'ivr2:/WhiteList.ini' : `ivr2:/${cleanExt}/WhiteList.ini`;
@@ -3978,11 +3982,11 @@ async function startServer() {
       let prompt = initialPrompt;
 
       const isHandsFree = cfg.handsFreeMode !== false;
-      // With option_record=2-1-15 in ext.ini, Yemot automatically stops recording after 2s of silence without needing #.
+      // ה-ext.ini וההקלטה משתמשים באותו זיהוי שקט (VOICE_SILENCE): מסתיים אחרי שקט בלי סולמית.
       // Setting recordMaxSec to a responsive window (default 15s when hands-free is on, or user-configured 4-25s) ensures natural speech flow.
       const configuredStopSec = Number(cfg.handsFreeAutoStopSec) || 4;
       const recordMaxSec = isHandsFree
-        ? Math.min(25, Math.max(4, configuredStopSec <= 4 ? 14 : configuredStopSec))
+        ? Math.min(VOICE_SILENCE.maxSec, Math.max(15, configuredStopSec))
         : 40;
       const maxSilentTurns = isHandsFree ? 6 : 3;
 
@@ -3994,8 +3998,8 @@ async function startServer() {
           no_confirm_menu: true,
           save_on_hangup: true,
           max_length: recordMaxSec,
-          min_length: 2,
-          quiet_max: 2,
+          min_length: VOICE_SILENCE.minSec,
+          quiet_max: VOICE_SILENCE.quietSec,
         });
 
         if (typeof rec === 'string' && rec.toLowerCase().includes('hangup')) {
