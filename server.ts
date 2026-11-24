@@ -1004,6 +1004,7 @@ function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 10000): Promise<T> {
           settled = true;
           clearTimeout(timer);
           firestoreUnavailableUntil = Date.now() + 60_000;
+          console.error('FIRESTORE ORIGINAL ERROR:', (err as Error)?.message || err);
           reject(err);
         }
       );
@@ -1012,6 +1013,7 @@ function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 10000): Promise<T> {
         settled = true;
         clearTimeout(timer);
         firestoreUnavailableUntil = Date.now() + 60_000;
+        console.error('FIRESTORE ORIGINAL ERROR:', (err as Error)?.message || err);
         reject(err);
       }
     }
