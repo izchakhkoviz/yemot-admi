@@ -1,5 +1,3 @@
-  const candidateVoiceNames = [`he-IL-Chirp3-HD-${prebuiltVoice}`];
-
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -2415,11 +2413,7 @@ async function synthesizeGoogleCloudTts(
   const profile = NEURAL_VOICE_PROFILES[prebuiltVoice] || NEURAL_VOICE_PROFILES.Charon;
   const isMale = profile.neuralVoice.includes('Avri');
   const clampedRate = Math.min(1.35, Math.max(0.75, Number(speakingRate) || 1.0));
-  const candidateVoiceNames = [
-    `he-IL-Chirp3-HD-${prebuiltVoice}`,
-    isMale ? 'he-IL-Chirp3-HD-Iapetus' : 'he-IL-Chirp3-HD-Aoede',
-    isMale ? 'he-IL-Chirp3-HD-Charon' : 'he-IL-Chirp3-HD-Leda',
-  ];
+  const candidateVoiceNames = [`he-IL-Chirp3-HD-${prebuiltVoice}`];
 
   const chunks = splitTextIntoSentenceChunks(cleanText, 480);
   let lastErr: unknown;
