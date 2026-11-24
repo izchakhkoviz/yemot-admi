@@ -978,7 +978,7 @@ async function updateMasterRegistryIndex(newTenantId?: string): Promise<void> {
 // keeping the Yemot file upload only as a backup inside its own try/catch that never blocks the save.
 let firestoreUnavailableUntil = 0;
 
-function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 2000): Promise<T> {
+function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 10000): Promise<T> {
   if (Date.now() < firestoreUnavailableUntil) {
     return Promise.reject(new Error('Firestore temporarily unavailable (cooldown)'));
   }
