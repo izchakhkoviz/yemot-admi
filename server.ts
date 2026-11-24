@@ -20,7 +20,7 @@ const FALLBACK_GEMINI_KEY = 'AQ.Ab8RN6JpF4tlvnyWvjGCMY06SBwoP2laKRizrycHjHr6xi6M
 const CURRENT_SERVER_VERSION = 'v12';
 // זיהוי שקט בשלוחה (בלי צורך בסולמית): מינימום שניות דיבור - שניות שקט שמסיימות - מקסימום שניות.
 // אותן הגדרות נכתבות ל-ext.ini וגם מועברות להקלטה, כדי שלא יהיו שתי גרסאות סותרות.
-const VOICE_SILENCE = { minSec: 1, quietSec: 2, maxSec: 20 } as const;
+const VOICE_SILENCE = { minSec: 1, quietSec: 1, maxSec: 20 } as const;
 const VOICE_SILENCE_OPTION = `${VOICE_SILENCE.minSec}-${VOICE_SILENCE.quietSec}-${VOICE_SILENCE.maxSec}`;
 // תווית בנייה לזיהוי הגרסה שרצה (לא משפיעה על לוגיקת הסנכרון)
 const APP_BUILD_LABEL = 'v13-voice-fix';
