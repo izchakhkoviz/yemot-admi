@@ -26,8 +26,8 @@
 .ambient-canvas {
   background-color: #08090c;
   background-image:
-    radial-gradient(circle at 85% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.05) 0%, transparent 45%);
+    radial-gradient(circle at 85% 10%, rgba(45, 212, 191, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.05) 0%, transparent 45%);
 }
 
 .glass-card {
@@ -56,17 +56,17 @@
 
 .glass-input:focus {
   background: #11141b;
-  border-color: rgba(212, 175, 55, 0.65);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+  border-color: rgba(45, 212, 191, 0.65);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
   outline: none;
 }
 
 .btn-glow {
-  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
   color: #090a0f;
   font-weight: 800;
   box-shadow:
-    0 10px 24px -6px rgba(212, 175, 55, 0.35),
+    0 10px 24px -6px rgba(45, 212, 191, 0.35),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
   transition: all 0.18s ease;
 }
@@ -74,11 +74,147 @@
 .btn-glow:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow:
-    0 14px 28px -5px rgba(212, 175, 55, 0.5),
+    0 14px 28px -5px rgba(45, 212, 191, 0.5),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
   filter: brightness(1.06);
 }
 
 .btn-glow:active:not(:disabled) {
   transform: translateY(0px);
+}
+
+/* ===== שדרוג עיצובי: עומק, תנועה וקריאות ===== */
+
+:root {
+  color-scheme: dark;
+  --brand: #2dd4bf;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.35);
+  color: #ffffff;
+}
+
+/* גלילה דקורטיבית */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(45, 212, 191, 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(45, 212, 191, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 212, 191, 0.5);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* טקסט עם גרדיאנט זהב */
+.text-gold-gradient {
+  background: linear-gradient(120deg, #ccfbf1 0%, #2dd4bf 50%, #0d9488 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* כרטיס עם אפקט ריחוף עדין */
+.glass-card-hover {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(45, 212, 191, 0.22);
+  box-shadow:
+    0 24px 60px -14px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(45, 212, 191, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+/* רקע נוסף עם הילה זוהרת */
+.ambient-canvas {
+  background-color: #050816;
+  background-image:
+    radial-gradient(circle at 85% 8%, rgba(45, 212, 191, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.015) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+
+/* שכבת רעש עדינה לעומק */
+.ambient-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  z-index: 0;
+}
+
+/* כפתור ראשי: מעט יותר חי */
+.btn-glow {
+  letter-spacing: 0.01em;
+}
+
+.btn-glow:focus-visible,
+.glass-input:focus-visible {
+  outline: none;
+}
+
+/* כניסה חלקה של אלמנטים */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* תג זיהוי גרסה: מציג את תווית הבנייה בפינה, כדי לדעת איזו גרסה רצה */
+body::after {
+  content: "build: v13-voice-fix";
+  position: fixed;
+  bottom: 6px;
+  left: 8px;
+  z-index: 9999;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: monospace;
+  color: #0b1020;
+  background: #2dd4bf;
+  opacity: 0.85;
+  pointer-events: none;
 }

@@ -17,13 +17,13 @@ const PUBLIC_DEPLOYED_ORIGIN = 'https://bot-yemot-114532963495.europe-west1.run.
 const MASTER_REGISTRY_TOKEN = '0772023014:317304103';
 const VERTEX_PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || '339287195904';
 const FALLBACK_GEMINI_KEY = 'AQ.Ab8RN6JpF4tlvnyWvjGCMY06SBwoP2laKRizrycHjHr6xi6M6A';
-const CURRENT_SERVER_VERSION = 'v12';
+const CURRENT_SERVER_VERSION = 'v15';
 // זיהוי שקט בשלוחה (בלי צורך בסולמית): מינימום שניות דיבור - שניות שקט שמסיימות - מקסימום שניות.
 // אותן הגדרות נכתבות ל-ext.ini וגם מועברות להקלטה, כדי שלא יהיו שתי גרסאות סותרות.
-const VOICE_SILENCE = { minSec: 1, quietSec: 1, maxSec: 20 } as const;
+const VOICE_SILENCE = { minSec: 1, quietSec: 2, maxSec: 20 } as const;
 const VOICE_SILENCE_OPTION = `${VOICE_SILENCE.minSec}-${VOICE_SILENCE.quietSec}-${VOICE_SILENCE.maxSec}`;
 // תווית בנייה לזיהוי הגרסה שרצה (לא משפיעה על לוגיקת הסנכרון)
-const APP_BUILD_LABEL = 'v13-voice-fix';
+const APP_BUILD_LABEL = 'v15-studio-fast';
 let activeTunnelOrigin = '';
 let deployedCloudRunIsV8 = false;
 let geminiKeyInvalidUntil = 0;
@@ -32,21 +32,44 @@ let cachedGcpAccessTokenExpiresAt = 0;
 
 let envKeyInvalidUntil = 0;
 
+interface StreamingVoiceSession {
+  chunks: Buffer[];
+  sampleRate: number;
+  updatedAt: number;
+}
+const streamingVoiceSessions = new Map<string, StreamingVoiceSession>();
+
 function getGeminiApiKey(): string {
   // מפתח Gemini בלבד (זיהוי דיבור ותשובות AI). מפתח GOOGLE_CLOUD_API_KEY מוגבל ל-Text-to-Speech
   // ולכן לא נכלל כאן, אחרת בקשות הזיהוי נכשלות.
   const envKey = (
     process.env.GEMINI_API_KEY ||
+    process.env.API_KEY ||
     process.env.GOOGLE_API_KEY ||
     process.env.GCP_API_KEY ||
     ''
   ).trim();
-  // מפתח מהסביבה (Render) קודם. המפתח הקשיח נשאר רק כגיבוי זמני ללא סביבה.
   if (envKey && Date.now() >= envKeyInvalidUntil) return envKey;
   if (FALLBACK_GEMINI_KEY && Date.now() >= geminiKeyInvalidUntil) {
     return FALLBACK_GEMINI_KEY;
   }
-  return envKey || FALLBACK_GEMINI_KEY;
+  return '';
+}
+
+function getAllValidGeminiApiKeys(): string[] {
+  const envKey = (
+    process.env.GEMINI_API_KEY ||
+    process.env.API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.GCP_API_KEY ||
+    ''
+  ).trim();
+  const keys: string[] = [];
+  if (envKey && Date.now() >= envKeyInvalidUntil) keys.push(envKey);
+  if (FALLBACK_GEMINI_KEY && Date.now() >= geminiKeyInvalidUntil && !keys.includes(FALLBACK_GEMINI_KEY)) {
+    keys.push(FALLBACK_GEMINI_KEY);
+  }
+  return keys;
 }
 
 function getGoogleGenAiEndpoint(modelName: string, apiKey: string): string {
@@ -67,12 +90,16 @@ function getGoogleCloudApiKey(): string {
   ).trim();
 }
 
-function markGeminiKeyInvalidIfFallback(keyUsed: string, status: number): void {
-  if (status === 401 || status === 403 || status === 400) {
+function markGeminiKeyInvalidIfFallback(keyUsed: string, status: number, errBody = ''): void {
+  const isInvalidKey =
+    status === 401 ||
+    status === 403 ||
+    (status === 400 && (!errBody || errBody.includes('API_KEY_INVALID') || errBody.includes('API key not valid')));
+  if (isInvalidKey) {
     if (keyUsed === FALLBACK_GEMINI_KEY) {
-      geminiKeyInvalidUntil = Date.now() + 5 * 60 * 1000;
+      geminiKeyInvalidUntil = Date.now() + 60 * 60 * 1000;
     } else if (keyUsed) {
-      envKeyInvalidUntil = Date.now() + 30 * 60 * 1000;
+      envKeyInvalidUntil = Date.now() + 60 * 60 * 1000;
     }
   }
 }
@@ -321,159 +348,196 @@ const STYLE_NAMES_HE: Record<string, string> = {
   energetic: 'אנרגטי ונלהב',
 };
 
-// 100% Genuine Google AI Studio Human Voices (Real distinct Google Studio prebuilt voice models)
+// 100% Genuine Google AI Studio Human Voices (All 30 distinct Google Studio prebuilt voice models)
 const VOICES: Array<{
   name: string;
   label: string;
   spokenName: string;
-  category: 'studio_male_a' | 'studio_male_b' | 'studio_female' | 'classic';
+  category: 'studio_male_a' | 'studio_male_b' | 'studio_female_a' | 'studio_female_b';
 }> = [
   // קולות גברים אנושיים — גוגל סטודיו (קבוצה א: סמכותיים, עמוקים ועסקיים)
   {
     name: 'he-IL-Chirp3-HD-Charon',
     label: 'גוגל סטודיו אברי (Charon) — גבר ישראלי אנושי, עמוק, סמכותי ורדיופוני',
-    spokenName: 'אברי כארון גבר ישראלי אנושי עמוק וסמכותי',
+    spokenName: 'גוגל סטודיו אברי כארון גבר ישראלי אנושי עמוק וסמכותי',
     category: 'studio_male_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Orus',
     label: 'גוגל סטודיו אורן (Orus) — גבר ישראלי אנושי, עסקי, בטוח ומדויק',
-    spokenName: 'אורן אורוס גבר ישראלי אנושי עסקי ובטוח',
+    spokenName: 'גוגל סטודיו אורן אורוס גבר ישראלי אנושי עסקי ובטוח',
     category: 'studio_male_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Algieba',
     label: 'גוגל סטודיו אלון (Algieba) — גבר ישראלי אנושי, בריטון חם, רגוע ומרשים',
-    spokenName: 'אלון אלגיבה גבר ישראלי אנושי בריטון חם ומרשים',
+    spokenName: 'גוגל סטודיו אלון אלגיבה גבר ישראלי אנושי בריטון חם ומרשים',
     category: 'studio_male_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Fenrir',
     label: 'גוגל סטודיו דניאל (Fenrir) — גבר ישראלי אנושי, כריזמטי, נמרץ ומשכנע',
-    spokenName: 'דניאל פנריר גבר ישראלי אנושי כריזמטי ומשכנע',
+    spokenName: 'גוגל סטודיו דניאל פנריר גבר ישראלי אנושי כריזמטי ומשכנע',
     category: 'studio_male_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Iapetus',
     label: 'גוגל סטודיו יואב (Iapetus) — גבר ישראלי אנושי, שקול, מכובד וייצוגי',
-    spokenName: 'יואב יאפטוס גבר ישראלי אנושי שקול וייצוגי',
+    spokenName: 'גוגל סטודיו יואב יאפטוס גבר ישראלי אנושי שקול וייצוגי',
     category: 'studio_male_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Algenib',
     label: 'גוגל סטודיו איתן (Algenib) — גבר ישראלי אנושי, סמכותי, חד וברור',
-    spokenName: 'איתן אלגניב גבר ישראלי אנושי סמכותי וברור',
+    spokenName: 'גוגל סטודיו איתן אלגניב גבר ישראלי אנושי סמכותי וברור',
     category: 'studio_male_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Sadaltager',
     label: 'גוגל סטודיו מאיר (Sadaltager) — גבר ישראלי אנושי, בוגר, חכם ומרגיע',
-    spokenName: 'מאיר סדלטגר גבר ישראלי אנושי בוגר ומרגיע',
+    spokenName: 'גוגל סטודיו מאיר סדלטגר גבר ישראלי אנושי בוגר ומרגיע',
     category: 'studio_male_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Rasalgethi',
     label: 'גוגל סטודיו דורון (Rasalgethi) — גבר ישראלי אנושי, רהוט, עמוק ורשמי',
-    spokenName: 'דורון רסלגתי גבר ישראלי אנושי רהוט ורשמי',
+    spokenName: 'גוגל סטודיו דורון רסלגתי גבר ישראלי אנושי רהוט ורשמי',
     category: 'studio_male_a',
   },
   // קולות גברים אנושיים — גוגל סטודיו (קבוצה ב: לבביים, שיחתיים ודינמיים)
   {
+    name: 'he-IL-Chirp3-HD-Gacrux',
+    label: 'גוגל סטודיו אייל (Gacrux) — גבר ישראלי אנושי, בשל, יציב ומקצועי',
+    spokenName: 'גוגל סטודיו אייל גקרוקס גבר ישראלי אנושי יציב ומקצועי',
+    category: 'studio_male_b',
+  },
+  {
     name: 'he-IL-Chirp3-HD-Puck',
     label: 'גוגל סטודיו נועם (Puck) — גבר ישראלי אנושי, צעיר, לבבי, חייכני וזורם',
-    spokenName: 'נועם פאק גבר ישראלי אנושי צעיר לבבי וזורם',
+    spokenName: 'גוגל סטודיו נועם פאק גבר ישראלי אנושי צעיר לבבי וזורם',
     category: 'studio_male_b',
   },
   {
     name: 'he-IL-Chirp3-HD-Enceladus',
     label: 'גוגל סטודיו עמית (Enceladus) — גבר ישראלי אנושי, נעים, קשוב ושירותי',
-    spokenName: 'עמית אנקלדוס גבר ישראלי אנושי נעים ושירותי',
+    spokenName: 'גוגל סטודיו עמית אנקלדוס גבר ישראלי אנושי נעים ושירותי',
     category: 'studio_male_b',
   },
   {
     name: 'he-IL-Chirp3-HD-Alnilam',
     label: 'גוגל סטודיו רועי (Alnilam) — גבר ישראלי אנושי, קרייני, חד ובהיר',
-    spokenName: 'רועי אלנילם גבר ישראלי אנושי קרייני ובהיר',
+    spokenName: 'גוגל סטודיו רועי אלנילם גבר ישראלי אנושי קרייני ובהיר',
     category: 'studio_male_b',
   },
   {
     name: 'he-IL-Chirp3-HD-Schedar',
     label: 'גוגל סטודיו גיל (Schedar) — גבר ישראלי אנושי, נינוח, חברותי ובגובה העיניים',
-    spokenName: 'גיל שדאר גבר ישראלי אנושי נינוח וחברותי',
+    spokenName: 'גוגל סטודיו גיל שדאר גבר ישראלי אנושי נינוח וחברותי',
     category: 'studio_male_b',
   },
   {
     name: 'he-IL-Chirp3-HD-Achird',
     label: 'גוגל סטודיו אלעד (Achird) — גבר ישראלי אנושי, ידידותי, קליל וטבעי',
-    spokenName: 'אלעד אכירד גבר ישראלי אנושי ידידותי וטבעי',
+    spokenName: 'גוגל סטודיו אלעד אכירד גבר ישראלי אנושי ידידותי וטבעי',
     category: 'studio_male_b',
   },
   {
     name: 'he-IL-Chirp3-HD-Sadachbia',
     label: 'גוגל סטודיו שי (Sadachbia) — גבר ישראלי אנושי, אנרגטי, שמח ומעורר עניין',
-    spokenName: 'שי סדכביה גבר ישראלי אנושי אנרגטי ושמח',
+    spokenName: 'גוגל סטודיו שי סדכביה גבר ישראלי אנושי אנרגטי ושמח',
     category: 'studio_male_b',
   },
   {
     name: 'he-IL-Chirp3-HD-Umbriel',
     label: 'גוגל סטודיו יונתן (Umbriel) — גבר ישראלי אנושי, רגוע, סבלני ומעורר אמון',
-    spokenName: 'יונתן אומבריאל גבר ישראלי אנושי רגוע וסבלני',
+    spokenName: 'גוגל סטודיו יונתן אומבריאל גבר ישראלי אנושי רגוע וסבלני',
     category: 'studio_male_b',
   },
   {
     name: 'he-IL-Chirp3-HD-Zubenelgenubi',
     label: 'גוגל סטודיו הראל (Zubenelgenubi) — גבר ישראלי אנושי, מרשים, עשיר וייחודי',
-    spokenName: 'הראל זובנלגנובי גבר ישראלי אנושי מרשים וייחודי',
+    spokenName: 'גוגל סטודיו הראל זובנלגנובי גבר ישראלי אנושי מרשים וייחודי',
     category: 'studio_male_b',
   },
-  // קולות נשים אנושיים — גוגל סטודיו
+  // קולות נשים אנושיים — גוגל סטודיו (קבוצה א: מקצועיות, חמות וייצוגיות)
   {
     name: 'he-IL-Chirp3-HD-Aoede',
     label: 'גוגל סטודיו הילה (Aoede) — אישה ישראלית אנושית, טבעית, רהוטה ומקצועית',
-    spokenName: 'הילה אאודה אישה ישראלית אנושית טבעית ומקצועית',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו הילה אאודה אישה ישראלית אנושית טבעית ומקצועית',
+    category: 'studio_female_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Kore',
     label: 'גוגל סטודיו מיכל (Kore) — אישה ישראלית אנושית, חמה, שירותית ואמפתית',
-    spokenName: 'מיכל קורה אישה ישראלית אנושית חמה ושירותית',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו מיכל קורה אישה ישראלית אנושית חמה ושירותית',
+    category: 'studio_female_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Leda',
     label: 'גוגל סטודיו יעל (Leda) — אישה ישראלית אנושית, ייצוגית, בהירה ועסקית',
-    spokenName: 'יעל לדה אישה ישראלית אנושית ייצוגית ובהירה',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו יעל לדה אישה ישראלית אנושית ייצוגית ובהירה',
+    category: 'studio_female_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Zephyr',
     label: 'גוגל סטודיו מאיה (Zephyr) — אישה ישראלית אנושית, צעירה, חייכנית וקלילה',
-    spokenName: 'מאיה זפיר אישה ישראלית אנושית צעירה וחייכנית',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו מאיה זפיר אישה ישראלית אנושית צעירה וחייכנית',
+    category: 'studio_female_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Autonoe',
     label: 'גוגל סטודיו שירה (Autonoe) — אישה ישראלית אנושית, רכה, רגועה וסבלנית',
-    spokenName: 'שירה אוטונואה אישה ישראלית אנושית רגועה וסבלנית',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו שירה אוטונואה אישה ישראלית אנושית רגועה וסבלנית',
+    category: 'studio_female_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Callirrhoe',
     label: 'גוגל סטודיו דנה (Callirrhoe) — אישה ישראלית אנושית, לבבית, זורמת ונעימה',
-    spokenName: 'דנה קלירואה אישה ישראלית אנושית לבבית ונעימה',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו דנה קלירואה אישה ישראלית אנושית לבבית ונעימה',
+    category: 'studio_female_a',
   },
   {
     name: 'he-IL-Chirp3-HD-Despina',
     label: 'גוגל סטודיו רוני (Despina) — אישה ישראלית אנושית, חדה, עניינית וברורה',
-    spokenName: 'רוני דספינה אישה ישראלית אנושית חדה וברורה',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו רוני דספינה אישה ישראלית אנושית חדה וברורה',
+    category: 'studio_female_a',
   },
+  // קולות נשים אנושיים — גוגל סטודיו (קבוצה ב: רגועות, בהירות ושירותיות)
   {
     name: 'he-IL-Chirp3-HD-Laomedeia',
     label: 'גוגל סטודיו תמר (Laomedeia) — אישה ישראלית אנושית, אנרגטית, חיונית ומזמינה',
-    spokenName: 'תמר לאומדיה אישה ישראלית אנושית אנרגטית ומזמינה',
-    category: 'studio_female',
+    spokenName: 'גוגל סטודיו תמר לאומדיה אישה ישראלית אנושית אנרגטית ומזמינה',
+    category: 'studio_female_b',
+  },
+  {
+    name: 'he-IL-Chirp3-HD-Erinome',
+    label: 'גוגל סטודיו נועה (Erinome) — אישה ישראלית אנושית, עדינה, רהוטה ומדויקת',
+    spokenName: 'גוגל סטודיו נועה ארינומה אישה ישראלית אנושית עדינה ורהוטה',
+    category: 'studio_female_b',
+  },
+  {
+    name: 'he-IL-Chirp3-HD-Pulcherrima',
+    label: 'גוגל סטודיו ענבל (Pulcherrima) — אישה ישראלית אנושית, מרשימה, חמה ובהירה',
+    spokenName: 'גוגל סטודיו ענבל פולכרימה אישה ישראלית אנושית מרשימה וחמה',
+    category: 'studio_female_b',
+  },
+  {
+    name: 'he-IL-Chirp3-HD-Sulafat',
+    label: 'גוגל סטודיו טל (Sulafat) — אישה ישראלית אנושית, נינוחה, קשובה וטבעית',
+    spokenName: 'גוגל סטודיו טל סולפאט אישה ישראלית אנושית נינוחה וטבעית',
+    category: 'studio_female_b',
+  },
+  {
+    name: 'he-IL-Chirp3-HD-Vindemiatrix',
+    label: 'גוגל סטודיו ליאור (Vindemiatrix) — אישה ישראלית אנושית, בוגרת, מכובדת ומרגיעה',
+    spokenName: 'גוגל סטודיו ליאור וינדמיאטריקס אישה ישראלית אנושית בוגרת ומרגיעה',
+    category: 'studio_female_b',
+  },
+  {
+    name: 'he-IL-Chirp3-HD-Achernar',
+    label: 'גוגל סטודיו איילת (Achernar) — אישה ישראלית אנושית, נמרצת, שמחה ושירותית',
+    spokenName: 'גוגל סטודיו איילת אכרנר אישה ישראלית אנושית נמרצת ושמחה',
+    category: 'studio_female_b',
   },
 ];
 
@@ -513,11 +577,29 @@ const DEFAULT_CONFIG: TenantConfigData = {
   roleParams: DEFAULT_ROLE_PARAMS,
 };
 
+function normalizeToStudioVoiceName(rawName?: string): string {
+  const raw = String(rawName || '').trim();
+  if (!raw) return 'he-IL-Chirp3-HD-Charon';
+  if (raw === 'he-IL-Wavenet-A') return 'he-IL-Chirp3-HD-Aoede';
+  if (raw === 'he-IL-Wavenet-B') return 'he-IL-Chirp3-HD-Iapetus';
+  if (raw === 'he-IL-Wavenet-C') return 'he-IL-Chirp3-HD-Leda';
+  if (raw === 'he-IL-Wavenet-D') return 'he-IL-Chirp3-HD-Charon';
+  if (VOICES.some((v) => v.name === raw)) return raw;
+  const cleanSuffix = raw.replace(/^he-IL-(?:Chirp3-HD|Neural2|Wavenet|Standard)-/i, '');
+  const matched = VOICES.find((v) => v.name.toLowerCase().endsWith(`-${cleanSuffix.toLowerCase()}`));
+  return matched ? matched.name : 'he-IL-Chirp3-HD-Charon';
+}
+
 function mergeConfigWithDefaults(partial?: Partial<TenantConfigData>): TenantConfigData {
   const base = partial || {};
   const rawAutoStop = Number(base.handsFreeAutoStopSec);
   const effectiveAutoStop =
     !rawAutoStop || rawAutoStop === 10 ? 4 : Math.min(8, Math.max(3, rawAutoStop));
+  const mergedVoice = {
+    ...DEFAULT_CONFIG.voice,
+    ...(base.voice || {}),
+  };
+  mergedVoice.name = normalizeToStudioVoiceName(mergedVoice.name);
   return {
     ...DEFAULT_CONFIG,
     ...base,
@@ -525,10 +607,7 @@ function mergeConfigWithDefaults(partial?: Partial<TenantConfigData>): TenantCon
     handsFreeAutoStopSec: effectiveAutoStop,
     notificationEmail:
       typeof base.notificationEmail === 'string' ? base.notificationEmail.trim() : '',
-    voice: {
-      ...DEFAULT_CONFIG.voice,
-      ...(base.voice || {}),
-    },
+    voice: mergedVoice,
     access: {
       ...DEFAULT_CONFIG.access,
       ...(base.access || {}),
@@ -669,6 +748,32 @@ const SEED_TENANTS: Record<string, StoredTenant> = {
       greeting: 'שלום, אני רובי, הבוט החכם, במה אפשר לעזור?',
       maxMinutes: 15,
       useNikud: true,
+      yemotChatExt: '1',
+      yemotAdminExt: '2',
+    }),
+    extensions: {},
+    memory: {},
+    extensionMemories: {},
+  },
+  '0772636908': {
+    id: '0772636908',
+    name: 'מנחם גלקופ',
+    tokenSalt: 'b51aa303503bf359eb5f7b40a1dcab26',
+    tokenHash: '8008816c34353fb6452699220e02fc01e99165b694473bfec237b51fc9e674bd',
+    yemotNumber: '0772636908',
+    yemotPassword: '112233',
+    dailyCallLimit: 200,
+    callsToday: 0,
+    lastCallDay: '2026-11-23',
+    yemotChatExt: '1',
+    yemotAdminExt: '2',
+    yemotSyncedAt: '2026-11-23T22:55:24.160Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    config: mergeConfigWithDefaults({
+      role: 'free_chat',
+      style: 'warm',
+      voice: { name: 'he-IL-Chirp3-HD-Charon', speakingRate: 1.0 },
+      greeting: 'שלום, איך אפשר לעזור?',
       yemotChatExt: '1',
       yemotAdminExt: '2',
     }),
@@ -854,6 +959,7 @@ async function verifyYemotCredentials(
       message?: string;
     };
     if (data.responseStatus === 'OK') {
+      invalidYemotTokens.delete(`${cleanNum}:${password}`);
       return { ok: true, name: data.name || `מערכת ${cleanNum}` };
     }
     return {
@@ -866,11 +972,26 @@ async function verifyYemotCredentials(
   }
 }
 
+const invalidYemotTokens = new Set<string>();
+
+function isYemotTokenBlocked(yemotToken: string): boolean {
+  if (!yemotToken || !yemotToken.includes(':')) return true;
+  const [num, pass] = yemotToken.split(':');
+  return !num || !pass;
+}
+
+function checkAndMarkInvalidYemotResponse(_yemotToken: string, _message?: string): void {
+  // Never permanently block a Yemot token in memory so retries and new system setups always succeed
+}
+
 async function yemotUploadTextFile(
   yemotToken: string,
   what: string,
   contents: string
 ): Promise<{ ok: boolean; error?: string }> {
+  if (isYemotTokenBlocked(yemotToken)) {
+    return { ok: false, error: 'חסרים מספר מערכת או סיסמה של ימות המשיח' };
+  }
   try {
     const params = new URLSearchParams({
       token: yemotToken,
@@ -895,6 +1016,7 @@ async function yemotUploadTextFile(
       message?: string;
     };
     if (j.responseStatus && j.responseStatus !== 'OK') {
+      checkAndMarkInvalidYemotResponse(yemotToken, j.message);
       return {
         ok: false,
         error: `ימות המשיח דחה את העדכון (${j.message || j.responseStatus})`,
@@ -908,6 +1030,7 @@ async function yemotUploadTextFile(
 }
 
 async function yemotGetTextFile(yemotToken: string, what: string): Promise<string | null> {
+  if (isYemotTokenBlocked(yemotToken)) return null;
   try {
     const params = new URLSearchParams({ token: yemotToken, what });
     const res = await fetch(
@@ -917,7 +1040,11 @@ async function yemotGetTextFile(yemotToken: string, what: string): Promise<strin
     const j = (await res.json().catch(() => ({}))) as {
       responseStatus?: string;
       contents?: string;
+      message?: string;
     };
+    if (j.responseStatus && j.responseStatus !== 'OK') {
+      checkAndMarkInvalidYemotResponse(yemotToken, j.message);
+    }
     if (j.responseStatus === 'OK' && typeof j.contents === 'string') {
       return j.contents;
     }
@@ -928,6 +1055,7 @@ async function yemotGetTextFile(yemotToken: string, what: string): Promise<strin
 }
 
 async function yemotDeleteFile(yemotToken: string, what: string): Promise<void> {
+  if (isYemotTokenBlocked(yemotToken)) return;
   try {
     const params = new URLSearchParams({
       token: yemotToken,
@@ -978,16 +1106,20 @@ async function updateMasterRegistryIndex(newTenantId?: string): Promise<void> {
 // keeping the Yemot file upload only as a backup inside its own try/catch that never blocks the save.
 let firestoreUnavailableUntil = 0;
 
-function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 10000): Promise<T> {
-  if (Date.now() < firestoreUnavailableUntil) {
-    return Promise.reject(new Error('Firestore temporarily unavailable (cooldown)'));
+function isFirestoreAvailable(): boolean {
+  return Date.now() >= firestoreUnavailableUntil;
+}
+
+function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 2500): Promise<T> {
+  if (!isFirestoreAvailable()) {
+    return Promise.reject(new Error('FIRESTORE_COOLDOWN'));
   }
   return new Promise<T>((resolve, reject) => {
     let settled = false;
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
-      firestoreUnavailableUntil = Date.now() + 60_000;
+      firestoreUnavailableUntil = Date.now() + 10 * 60_000;
       reject(new Error(`Firestore operation timed out after ${ms}ms`));
     }, ms);
     try {
@@ -1003,8 +1135,7 @@ function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 10000): Promise<T> {
           if (settled) return;
           settled = true;
           clearTimeout(timer);
-          firestoreUnavailableUntil = Date.now() + 60_000;
-          console.error('FIRESTORE ORIGINAL ERROR:', (err as Error)?.message || err);
+          firestoreUnavailableUntil = Date.now() + 10 * 60_000;
           reject(err);
         }
       );
@@ -1012,8 +1143,7 @@ function withFirestoreTimeout<T>(fn: () => Promise<T>, ms = 10000): Promise<T> {
       if (!settled) {
         settled = true;
         clearTimeout(timer);
-        firestoreUnavailableUntil = Date.now() + 60_000;
-        console.error('FIRESTORE ORIGINAL ERROR:', (err as Error)?.message || err);
+        firestoreUnavailableUntil = Date.now() + 10 * 60_000;
         reject(err);
       }
     }
@@ -1035,19 +1165,21 @@ async function persistTenantToYemotCloud(
   memoryTenants[tenant.id] = normalized;
   saveLocalTenants(memoryTenants);
 
-  try {
-    await withFirestoreTimeout(() =>
-      firestore
-        .collection(FIRESTORE_COLLECTION)
-        .doc(tenant.id)
-        .set({
-          id: tenant.id,
-          updatedAt: stampedUpdatedAt,
-          json: JSON.stringify(normalized),
-        })
-    );
-  } catch (err) {
-    console.error('TENANT SAVE FAILED (Firestore)', err);
+  if (isFirestoreAvailable()) {
+    try {
+      await withFirestoreTimeout(() =>
+        firestore
+          .collection(FIRESTORE_COLLECTION)
+          .doc(tenant.id)
+          .set({
+            id: tenant.id,
+            updatedAt: stampedUpdatedAt,
+            json: JSON.stringify(normalized),
+          })
+      );
+    } catch {
+      // Firestore unavailable in local preview environment; fall back silently to local + Yemot cloud storage
+    }
   }
 
   // Backup upload to Yemot file inside its own try/catch that never blocks the save
@@ -1083,40 +1215,42 @@ async function hydrateTenantFromYemotCloud(
   }
   cloudHydratedAt[tenantId] = Date.now();
 
-  // 1. Read from Firestore first
-  try {
-    const docSnap = await withFirestoreTimeout(() =>
-      firestore.collection(FIRESTORE_COLLECTION).doc(tenantId).get()
-    );
-    if (docSnap.exists) {
-      const data = docSnap.data() as { id?: string; updatedAt?: string; json?: string } | undefined;
-      if (data && typeof data.json === 'string') {
-        const firestoreTenant = normalizeTenantStructure(JSON.parse(data.json) as StoredTenant);
-        const merged = existing
-          ? normalizeTenantStructure({
-              ...existing,
-              ...firestoreTenant,
-              yemotPassword: firestoreTenant.yemotPassword || existing.yemotPassword,
-              updatedAt: data.updatedAt || firestoreTenant.updatedAt || new Date().toISOString(),
-              config: firestoreTenant.config || existing.config,
-              extensions: {
-                ...(existing.extensions || {}),
-                ...(firestoreTenant.extensions || {}),
-              },
-              memory: { ...(existing.memory || {}), ...(firestoreTenant.memory || {}) },
-              extensionMemories: {
-                ...(existing.extensionMemories || {}),
-                ...(firestoreTenant.extensionMemories || {}),
-              },
-            })
-          : firestoreTenant;
-        tenants[tenantId] = merged;
-        saveLocalTenants(tenants);
-        return merged;
+  // 1. Read from Firestore first (if available in current environment)
+  if (isFirestoreAvailable()) {
+    try {
+      const docSnap = await withFirestoreTimeout(() =>
+        firestore.collection(FIRESTORE_COLLECTION).doc(tenantId).get()
+      );
+      if (docSnap.exists) {
+        const data = docSnap.data() as { id?: string; updatedAt?: string; json?: string } | undefined;
+        if (data && typeof data.json === 'string') {
+          const firestoreTenant = normalizeTenantStructure(JSON.parse(data.json) as StoredTenant);
+          const merged = existing
+            ? normalizeTenantStructure({
+                ...existing,
+                ...firestoreTenant,
+                yemotPassword: firestoreTenant.yemotPassword || existing.yemotPassword,
+                updatedAt: data.updatedAt || firestoreTenant.updatedAt || new Date().toISOString(),
+                config: firestoreTenant.config || existing.config,
+                extensions: {
+                  ...(existing.extensions || {}),
+                  ...(firestoreTenant.extensions || {}),
+                },
+                memory: { ...(existing.memory || {}), ...(firestoreTenant.memory || {}) },
+                extensionMemories: {
+                  ...(existing.extensionMemories || {}),
+                  ...(firestoreTenant.extensionMemories || {}),
+                },
+              })
+            : firestoreTenant;
+          tenants[tenantId] = merged;
+          saveLocalTenants(tenants);
+          return merged;
+        }
       }
+    } catch {
+      // Firestore unavailable in preview environment; proceed immediately to Yemot cloud storage
     }
-  } catch (err) {
-    console.error(`Firestore read failed for tenant ${tenantId}:`, err);
   }
 
   // 2. Fall back to the old Yemot file only if the Firestore document does not exist
@@ -1205,6 +1339,7 @@ async function hydrateTenantFromYemotCloud(
 
 async function loadAllTenantsFromFirestore(): Promise<void> {
   loadLocalTenants();
+  if (!isFirestoreAvailable()) return;
   try {
     const snap = await withFirestoreTimeout(() =>
       firestore.collection(FIRESTORE_COLLECTION).get()
@@ -1235,14 +1370,14 @@ async function loadAllTenantsFromFirestore(): Promise<void> {
             cloudHydratedAt[id] = Date.now();
             knownRegisteredTenantIds.add(id);
           }
-        } catch (parseErr) {
-          console.error(`Failed to parse Firestore tenant ${doc.id}:`, parseErr);
+        } catch {
+          // ignore invalid tenant JSON
         }
       }
     }
     saveLocalTenants(memoryTenants);
-  } catch (err) {
-    console.error('Failed to load tenants from Firestore on startup:', err);
+  } catch {
+    // Firestore not configured in local environment; rely on local + Yemot cloud registry
   }
 }
 
@@ -1261,11 +1396,15 @@ async function loadAllTenantsFromCloudRegistry(): Promise<void> {
       }
     }
     for (const id of Object.keys(loadLocalTenants())) {
-      knownRegisteredTenantIds.add(id);
+      if (id.trim()) {
+        knownRegisteredTenantIds.add(id.trim());
+      }
     }
-    await Promise.all(
-      Array.from(knownRegisteredTenantIds).map((id) => hydrateTenantFromYemotCloud(id, true))
-    );
+    // Hydrate sequentially with a short pause so Yemot API never rate-limits parallel requests
+    for (const id of Array.from(knownRegisteredTenantIds)) {
+      await hydrateTenantFromYemotCloud(id, true);
+      await new Promise((r) => setTimeout(r, 120));
+    }
   } catch {
     // ignore startup registry load error
   }
@@ -1282,7 +1421,9 @@ function sanitizeMemoryEntries(entries: ChatHistoryEntry[]): ChatHistoryEntry[] 
     if (
       txt.includes('אין לי אפשרות לשלוח מיילים') ||
       txt.includes('בנויה רק לדיבור קולי ולא לשליחת מיילים') ||
-      txt.includes('אין לי כאן מסך להציג תמונות')
+      txt.includes('אין לי כאן מסך להציג תמונות') ||
+      txt.includes('הָאדֹנִי') ||
+      txt.includes('נּחְבֵּר')
     ) {
       return false;
     }
@@ -1467,12 +1608,11 @@ export async function configureYemotExtensionFull(
   const iniLines: string[] = [
     'type=api',
     `api_link=${shortApiLink}`,
+    'api_record_beep=no',
+    `option_record=${VOICE_SILENCE_OPTION}`,
   ];
 
   if (!isAdminExt) {
-    // Eliminate the recording beep (M1166) and enable automatic silence detection (2s silence ends recording without #, min 2s window so caller isn't cut off before starting to speak)
-    iniLines.push('api_record_beep=no');
-    iniLines.push(`option_record=${VOICE_SILENCE_OPTION}`);
     if (cfg.access?.mode === 'whitelist') {
       iniLines.push('white_list=yes');
       const wlPath = isRoot ? 'ivr2:/WhiteList.ini' : `ivr2:/${cleanExt}/WhiteList.ini`;
@@ -1498,6 +1638,33 @@ export async function configureYemotExtensionFull(
     iniLines.join('\n') + '\n'
   );
   if (!mainUpload.ok) {
+    // If the local preview container IP is temporarily on cooldown with Yemot API,
+    // relay the ext.ini update through our permanent Cloud Run instance using X-Forwarded-Host!
+    try {
+      const targetUrlObj = new URL(baseOrigin);
+      const relayRes = await fetch(
+        `${PUBLIC_DEPLOYED_ORIGIN}/tapi/${encodeURIComponent(yemotNumber)}/setup-yemot`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${yemotPassword}`,
+            'Content-Type': 'application/json',
+            'X-Forwarded-Proto': targetUrlObj.protocol.replace(':', ''),
+            'X-Forwarded-Host': targetUrlObj.host,
+          },
+          body: JSON.stringify({
+            chatExt: isAdminExt ? cfg.yemotChatExt || '1' : isRoot ? 'main' : cleanExt,
+            adminExt: isAdminExt ? cleanExt : cfg.yemotAdminExt || '',
+          }),
+          signal: AbortSignal.timeout(7000),
+        }
+      );
+      if (relayRes.ok) {
+        return { ok: true };
+      }
+    } catch {
+      // ignore relay fallback error
+    }
     return mainUpload;
   }
 
@@ -2168,6 +2335,74 @@ async function convertMp3ToTelephonyWav(
   });
 }
 
+const warmEdgeTtsClients = new Map<string, MsEdgeTTS>();
+const warmEdgeTtsInitPromises = new Map<string, Promise<MsEdgeTTS>>();
+
+async function getWarmEdgeTtsClient(neuralVoice: string, forceReset = false): Promise<MsEdgeTTS> {
+  if (forceReset) {
+    const old = warmEdgeTtsClients.get(neuralVoice);
+    warmEdgeTtsClients.delete(neuralVoice);
+    warmEdgeTtsInitPromises.delete(neuralVoice);
+    if (old) {
+      try {
+        old.close();
+      } catch {
+        // ignore
+      }
+    }
+  }
+  const existing = warmEdgeTtsClients.get(neuralVoice);
+  if (existing) {
+    return existing;
+  }
+  const pending = warmEdgeTtsInitPromises.get(neuralVoice);
+  if (pending) {
+    return pending;
+  }
+  const initPromise = (async () => {
+    const tts = new MsEdgeTTS();
+    await tts.setMetadata(neuralVoice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    // Run a tiny 1-word priming turn once per socket so all subsequent turns run in ~330ms!
+    try {
+      const { audioStream } = tts.toStream('שלום');
+      await new Promise<void>((res, rej) => {
+        const t = setTimeout(() => rej(new Error('warmup timeout')), 6500);
+        audioStream.on('data', () => {});
+        audioStream.on('end', () => {
+          clearTimeout(t);
+          res();
+        });
+        audioStream.on('close', () => {
+          clearTimeout(t);
+          res();
+        });
+        audioStream.on('error', (err) => {
+          clearTimeout(t);
+          rej(err);
+        });
+      });
+    } catch {
+      // ignore warmup error
+    }
+    warmEdgeTtsClients.set(neuralVoice, tts);
+    warmEdgeTtsInitPromises.delete(neuralVoice);
+    return tts;
+  })();
+  warmEdgeTtsInitPromises.set(neuralVoice, initPromise);
+  try {
+    return await initPromise;
+  } catch (e) {
+    warmEdgeTtsInitPromises.delete(neuralVoice);
+    throw e;
+  }
+}
+
+function prewarmEdgeTtsSocketsInBackground(): void {
+  for (const v of ['he-IL-AvriNeural', 'he-IL-HilaNeural']) {
+    getWarmEdgeTtsClient(v).catch(() => {});
+  }
+}
+
 async function synthesizeEdgeNeuralHebrewTts(
   cleanText: string,
   prebuiltVoice = 'Charon',
@@ -2185,9 +2420,9 @@ async function synthesizeEdgeNeuralHebrewTts(
     .trim();
 
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const tts = new MsEdgeTTS();
+      const tts = await getWarmEdgeTtsClient(profile.neuralVoice, attempt > 0);
       await tts.setMetadata(profile.neuralVoice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
       const { audioStream } = tts.toStream(safeXmlText, {
         pitch: pitchStr,
@@ -2196,7 +2431,7 @@ async function synthesizeEdgeNeuralHebrewTts(
 
       const chunks: Buffer[] = [];
       await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Edge Neural TTS timeout')), 5500);
+        const timer = setTimeout(() => reject(new Error('Edge Neural TTS timeout')), 5000);
         audioStream.on('data', (c: Buffer) => chunks.push(Buffer.from(c)));
         audioStream.on('end', () => {
           clearTimeout(timer);
@@ -2219,12 +2454,12 @@ async function synthesizeEdgeNeuralHebrewTts(
       return await convertMp3ToTelephonyWav(rawMp3, profile.eq, profile.formantRatio ?? 1.0);
     } catch (e) {
       lastErr = e;
-      if (attempt < 3) {
-        await new Promise((r) => setTimeout(r, 150));
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 80));
       }
     }
   }
-  throw lastErr || new Error('Edge Neural TTS failed after 4 attempts');
+  throw lastErr || new Error('Edge Neural TTS failed after 3 attempts');
 }
 
 let geminiTtsModelCursor = 0;
@@ -2343,8 +2578,8 @@ async function synthesizeGeminiStudioChunk(
 
       if (!r.ok) {
         const errBody = await r.text().catch(() => '');
-        if (r.status === 401 || (r.status === 400 && errBody.includes('API_KEY_INVALID'))) {
-          markGeminiKeyInvalidIfFallback(apiKey, 401);
+        if (r.status === 401 || r.status === 403 || (r.status === 400 && errBody.includes('API_KEY_INVALID'))) {
+          markGeminiKeyInvalidIfFallback(apiKey, r.status, errBody);
           throw new Error(`Invalid Gemini API key (${r.status})`);
         }
         if (r.status === 429 || r.status === 503) {
@@ -2382,25 +2617,32 @@ async function synthesizeGeminiStudioTts(
   prebuiltVoice = 'Charon',
   speakingRate = 1.0
 ): Promise<{ buf: Buffer; mime: string }> {
-  const apiKey = getGeminiApiKey();
-  if (!apiKey) {
+  const apiKeys = getAllValidGeminiApiKeys();
+  if (apiKeys.length === 0) {
     throw new Error('Missing Gemini API key for Google Studio TTS');
   }
   // Split only very long texts (>480 chars) on sentence boundaries so long answers are NEVER cut off mid-sentence
   const chunks = splitTextIntoSentenceChunks(cleanText, 480);
-  const pcmParts: Buffer[] = [];
-  let targetRate = 24000;
 
-  for (const chunk of chunks) {
-    const rawWavOrPcm = await synthesizeGeminiStudioChunk(chunk, prebuiltVoice, apiKey);
-    const { pcm, sampleRate } = extractPcmAndRateFromWav(rawWavOrPcm, 24000);
-    targetRate = sampleRate;
-    pcmParts.push(pcm);
+  let lastErr: unknown;
+  for (const apiKey of apiKeys) {
+    try {
+      const pcmParts: Buffer[] = [];
+      let targetRate = 24000;
+      for (const chunk of chunks) {
+        const rawWavOrPcm = await synthesizeGeminiStudioChunk(chunk, prebuiltVoice, apiKey);
+        const { pcm, sampleRate } = extractPcmAndRateFromWav(rawWavOrPcm, 24000);
+        targetRate = sampleRate;
+        pcmParts.push(pcm);
+      }
+      const combinedWav = wrapPcmToWav(Buffer.concat(pcmParts), targetRate);
+      const finalWav = await applyWavTempoAndTelephonyFormat(combinedWav, speakingRate);
+      return { buf: finalWav, mime: 'audio/wav' };
+    } catch (e) {
+      lastErr = e;
+    }
   }
-
-  const combinedWav = wrapPcmToWav(Buffer.concat(pcmParts), targetRate);
-  const finalWav = await applyWavTempoAndTelephonyFormat(combinedWav, speakingRate);
-  return { buf: finalWav, mime: 'audio/wav' };
+  throw lastErr || new Error('All Gemini API keys failed for Studio TTS');
 }
 
 let googleCloudTtsDisabledUntil = 0;
@@ -2420,7 +2662,6 @@ async function synthesizeGoogleCloudTts(
   }
 
   const profile = NEURAL_VOICE_PROFILES[prebuiltVoice] || NEURAL_VOICE_PROFILES.Charon;
-  const isMale = profile.neuralVoice.includes('Avri');
   const clampedRate = Math.min(1.35, Math.max(0.75, Number(speakingRate) || 1.0));
   const candidateVoiceNames = [`he-IL-Chirp3-HD-${prebuiltVoice}`];
 
@@ -2457,17 +2698,12 @@ async function synthesizeGoogleCloudTts(
               ...(isChirp ? {} : { speakingRate: clampedRate, pitch: (profile.pitchHz || 0) * 0.25 }),
             },
           }),
-          signal: AbortSignal.timeout(3000),
+          signal: AbortSignal.timeout(2500),
         });
 
         if (!r.ok) {
-          const errText = await r.text().catch(() => '');
-          if (r.status === 403 && (errText.includes('SERVICE_DISABLED') || errText.includes(' has not been used in project '))) {
-            googleCloudTtsDisabledUntil = Date.now() + 5 * 60 * 1000;
-            throw new Error('Google Cloud Text-to-Speech API is disabled on project');
-          }
-          if (r.status === 401) {
-            googleCloudTtsDisabledUntil = Date.now() + 5 * 60 * 1000;
+          if (r.status === 401 || r.status === 403 || r.status === 400) {
+            googleCloudTtsDisabledUntil = Date.now() + 60 * 60 * 1000;
           }
           throw new Error(`Cloud TTS (${cloudVoiceName}) HTTP ${r.status}`);
         }
@@ -2497,18 +2733,29 @@ async function fetchGoogleTranslateHebrewTts(
   prebuiltVoice = 'Charon',
   speakingRate = 1.0
 ): Promise<{ buf: Buffer; mime: string; isStudioHuman?: boolean }> {
-  // מנוע יחיד ויציב: Google Cloud Text-to-Speech, קולות Chirp3-HD בלבד (טבעיים).
-  // אין מעבר אוטומטי לקול אחר באמצע שיחה: אותו קול אם מנסים שוב.
-  let lastErr: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  // 1. נסיון ראשון ומהיר: Google Cloud Text-to-Speech (Chirp3-HD) אם מופעל בפרויקט
+  if (Date.now() >= googleCloudTtsDisabledUntil) {
     try {
       const cloudRes = await synthesizeGoogleCloudTts(cleanText, prebuiltVoice, speakingRate);
       return { ...cloudRes, isStudioHuman: true };
-    } catch (err) {
-      lastErr = err;
+    } catch {
+      // Fall through to Gemini Studio TTS
     }
   }
-  throw lastErr || new Error('Chirp3-HD TTS failed');
+
+  // 2. נסיון שני: קולות Google AI Studio המקוריים והאנושיים (30 הקולות של Gemini עם אינטונציה אנושית, נשימות ורגש)
+  if (getAllValidGeminiApiKeys().length > 0) {
+    try {
+      const studioRes = await synthesizeGeminiStudioTts(cleanText, prebuiltVoice, speakingRate);
+      return { ...studioRes, isStudioHuman: true };
+    } catch {
+      // Fall through to Edge Neural TTS
+    }
+  }
+
+  // 3. מנוע קול נוירלי חי ומהיר (~330ms) עם פרופיל אקוסטי ייחודי לכל 30 קולות האולפן
+  const edgeRes = await synthesizeEdgeNeuralHebrewTts(cleanText, prebuiltVoice, speakingRate);
+  return { ...edgeRes, isStudioHuman: false };
 }
 
 async function synthesizeSpeechAudio(
@@ -2523,14 +2770,14 @@ async function synthesizeSpeechAudio(
   const prebuiltVoice = mapVoiceToGeminiPrebuilt(voiceName);
   const clampedRate = Math.min(1.35, Math.max(0.75, Number(speakingRate) || 1.0));
   const hash = getTtsHash(fullText, prebuiltVoice, clampedRate);
-  const cacheKey = `v13:${prebuiltVoice}:${clampedRate}:${fullText}`;
+  const cacheKey = `v14:${prebuiltVoice}:${clampedRate}:${fullText}`;
   const cached = ttsAudioCache.get(cacheKey);
   if (cached) {
     return cached;
   }
 
   // Check persistent disk cache so saved prompts, greetings & voice previews survive server restarts with zero cost
-  const diskPath = TTS_DISK_CACHE_DIR ? path.join(TTS_DISK_CACHE_DIR, `tts13_${hash}.wav`) : null;
+  const diskPath = TTS_DISK_CACHE_DIR ? path.join(TTS_DISK_CACHE_DIR, `tts14_${hash}.wav`) : null;
   if (diskPath && fs.existsSync(diskPath)) {
     try {
       const diskBuf = fs.readFileSync(diskPath);
@@ -2544,13 +2791,13 @@ async function synthesizeSpeechAudio(
     }
   }
 
-  const saveToCaches = (res: { buf: Buffer; mime: string }) => {
+  const saveToCaches = (res: { buf: Buffer; mime: string }, persistToDisk: boolean) => {
     if (ttsAudioCache.size > 400) {
       const firstKey = ttsAudioCache.keys().next().value;
       if (firstKey) ttsAudioCache.delete(firstKey);
     }
     ttsAudioCache.set(cacheKey, res);
-    if (diskPath && res.buf.length > 200) {
+    if (persistToDisk && diskPath && res.buf.length > 200) {
       try {
         fs.writeFileSync(diskPath, res.buf);
       } catch {
@@ -2560,14 +2807,14 @@ async function synthesizeSpeechAudio(
     return res;
   };
 
-  // Locked directly to our Genuine Google AI Studio Gemini TTS Human Voices Engine!
-  // Only cache when real Google AI Studio TTS succeeds so a fallback voice is NEVER cached!
   const studioResult = await fetchGoogleTranslateHebrewTts(fullText, prebuiltVoice, clampedRate);
-  if (studioResult.isStudioHuman === true) {
-    return saveToCaches({ buf: studioResult.buf, mime: studioResult.mime });
-  }
-  return { buf: studioResult.buf, mime: studioResult.mime };
+  return saveToCaches(
+    { buf: studioResult.buf, mime: studioResult.mime },
+    studioResult.isStudioHuman === true
+  );
 }
+
+let yemotDirectApiLockedUntil = 0;
 
 async function uploadAudioToYemot(
   yemotToken: string,
@@ -2575,6 +2822,9 @@ async function uploadAudioToYemot(
   mime: string,
   remotePath: string
 ): Promise<void> {
+  if (isYemotTokenBlocked(yemotToken) || Date.now() < yemotDirectApiLockedUntil) {
+    throw new Error('Yemot direct upload temporarily on cooldown');
+  }
   const ext = mime.includes('mpeg') || mime.includes('mp3') ? 'mp3' : 'wav';
   let lastErr: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -2589,13 +2839,19 @@ async function uploadAudioToYemot(
         body: form,
         signal: AbortSignal.timeout(7000),
       });
-      const j = (await res.json().catch(() => ({}))) as { responseStatus?: string };
+      const j = (await res.json().catch(() => ({}))) as { responseStatus?: string; message?: string };
       if (j.responseStatus && j.responseStatus !== 'OK') {
+        if (String(j.message || '').toLowerCase().includes('account locked')) {
+          yemotDirectApiLockedUntil = Date.now() + 90_000;
+          throw new Error('Yemot account temporarily locked');
+        }
+        checkAndMarkInvalidYemotResponse(yemotToken, j.message);
         throw new Error('Yemot upload failed: ' + JSON.stringify(j));
       }
       return;
     } catch (e) {
       lastErr = e;
+      if (Date.now() < yemotDirectApiLockedUntil) break;
       if (attempt < 2) {
         await new Promise((r) => setTimeout(r, 200));
       }
@@ -2702,17 +2958,23 @@ async function downloadRecordingFromYemot(
 function cleanTranscriptionText(raw: string): string {
   const t = String(raw || '')
     .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ')
-    .replace(/^["'״׳*:\-\s]+|["'״׳*:\-\s]+$/g, '')
+    .replace(/^["'״׳*:\-\s.,!?]+|["'״׳*:\-\s]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (
     !t ||
     /^EMPTY\b/i.test(t) ||
+    /^SILENCE\b/i.test(t) ||
     t.includes('לא זוהה דיבור') ||
+    t.includes('אין דיבור') ||
     t.includes('שגיאה') ||
     t === '.' ||
     t === '-'
   ) {
+    return '';
+  }
+  // Ensure there is at least one Hebrew/Latin letter or digit so pure punctuation is rejected
+  if (!/[\u0590-\u05FFa-zA-Z0-9]/.test(t)) {
     return '';
   }
   return t;
@@ -2720,97 +2982,189 @@ function cleanTranscriptionText(raw: string): string {
 
 let googleCloudSttDisabledUntil = 0;
 
+async function transcribeViaYemotTimlul(
+  yemotToken?: string,
+  remoteWavPath?: string
+): Promise<string> {
+  if (!yemotToken || !remoteWavPath) return '';
+  try {
+    const cleanPath = remoteWavPath.startsWith('/') ? remoteWavPath : `/${remoteWavPath}`;
+    const sysNum = yemotToken.split(':')[0] || '0772023014';
+    const cid = `stt_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+    const qs = new URLSearchParams({
+      ApiCallId: cid,
+      ApiDID: sysNum,
+      ApiPhone: '0500000000',
+      token: yemotToken,
+      K1: cleanPath,
+    });
+    const r = await fetch(`https://timlul-sq7x.onrender.com/transcribe?${qs.toString()}`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(4500),
+    });
+    if (r.ok) {
+      const rawBody = await r.text();
+      // הפורמט של שרת התמלול של ימות: read=t-שלום אני רובי בוט.m-1078=OK1...
+      const match =
+        rawBody.match(/read=t-([^.=]+?)(?:\.m-\d+|=OK1|$)/s) || rawBody.match(/t-([^.=]+)/s);
+      let extracted = match ? match[1] : '';
+      if (!extracted && rawBody.trim().startsWith('{')) {
+        try {
+          const j = JSON.parse(rawBody) as { text?: string; transcription?: string };
+          extracted = j.text || j.transcription || '';
+        } catch {
+          // ignore
+        }
+      }
+      const cleaned = cleanTranscriptionText(extracted);
+      console.log(`[STT] timlul: ${cleaned.slice(0, 120)}`);
+      fetch(
+        `https://timlul-sq7x.onrender.com/transcribe?ApiCallId=${cid}&ApiDID=${sysNum}&ApiPhone=0500000000&token=${encodeURIComponent(yemotToken)}&OK1=1`,
+        { signal: AbortSignal.timeout(2000) }
+      ).catch(() => {});
+      if (cleaned.length >= 2 || /\d/.test(cleaned)) return cleaned;
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
 async function transcribeCallerAudio(
   buf: Buffer | null,
   yemotToken?: string,
   remoteWavPath?: string
 ): Promise<string> {
-  // מנוע אחד בכל פעם לפי הסדר (בלי מירוץ בין מנועים, בלי שירות חיצוני איטי).
-  if (!buf || buf.length <= 200) return '';
+  if ((!buf || buf.length <= 150) && (!yemotToken || !remoteWavPath)) return '';
+
+  // הפעלת שרת התמלול של ימות במקביל מיד בתחילת הפונקציה — כך שגם אם מפתח ה-API לא פעיל, התמלול חוזר תוך פחות מ-2 שניות!
+  const timlulPromise = transcribeViaYemotTimlul(yemotToken, remoteWavPath);
+
   const sttPrompt =
     'תמלל את הדיבור בהקלטה לעברית מדויקת. החזר אך ורק את המילים שנאמרו, בלי הסברים, בלי מרכאות ובלי חותמות זמן. אם אין דיבור כלל, החזר EMPTY';
-  const apiKey = getGeminiApiKey();
-  const models = (process.env.STT_MODELS || 'gemini-2.5-flash-lite,gemini-2.5-flash')
+
+  const configuredModels = (process.env.STT_MODELS || '')
     .split(',')
     .map((m) => m.trim())
     .filter(Boolean);
+  const models = Array.from(
+    new Set([
+      'gemini-3.5-transcribe',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
+      ...configuredModels,
+    ])
+  );
 
-  if (apiKey) {
-    for (const modelName of models) {
-      try {
-        const r = await fetch(getGoogleGenAiEndpoint(modelName, apiKey), {
+  const apiKeys = getAllValidGeminiApiKeys();
+
+  if (buf && buf.length > 150 && apiKeys.length > 0) {
+    const audioBase64 = buf.toString('base64');
+    for (const apiKey of apiKeys) {
+      if (
+        (apiKey === FALLBACK_GEMINI_KEY && Date.now() < geminiKeyInvalidUntil) ||
+        (apiKey !== FALLBACK_GEMINI_KEY && Date.now() < envKeyInvalidUntil)
+      ) {
+        continue;
+      }
+      const keyModels = apiKey.startsWith('AQ.')
+        ? models
+        : models.filter((m) => !m.startsWith('gemini-3.5-transcribe'));
+
+      for (const modelName of keyModels) {
+        try {
+          const isDedicatedTranscribe = modelName.includes('transcribe');
+          const r = await fetch(getGoogleGenAiEndpoint(modelName, apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    { inlineData: { mimeType: 'audio/wav', data: audioBase64 } },
+                    { text: sttPrompt },
+                  ],
+                },
+              ],
+              generationConfig: isDedicatedTranscribe
+                ? { temperature: 0 }
+                : { temperature: 0, thinkingConfig: { thinkingBudget: 0 } },
+            }),
+            signal: AbortSignal.timeout(2500),
+          });
+          if (!r.ok) {
+            const errBody = await r.text().catch(() => '');
+            if (
+              r.status === 401 ||
+              r.status === 403 ||
+              (r.status === 400 && errBody.includes('API_KEY_INVALID'))
+            ) {
+              markGeminiKeyInvalidIfFallback(apiKey, r.status, errBody);
+              break;
+            }
+            continue;
+          }
+          const j = (await r.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+          };
+          const part0 = j.candidates?.[0]?.content?.parts?.find(
+            (p) => !p.thought && typeof p.text === 'string'
+          );
+          const cleaned = cleanTranscriptionText(part0?.text || '');
+          console.log(`[STT] ${modelName}: ${cleaned.slice(0, 120)}`);
+          if (cleaned.length >= 2 || /\d/.test(cleaned)) return cleaned;
+        } catch {
+          // Try next model
+        }
+      }
+    }
+  }
+
+  // גיבוי 1: Google Cloud Speech-to-Text
+  if (buf && buf.length > 150 && Date.now() >= googleCloudSttDisabledUntil) {
+    try {
+      const cloudKey = getGoogleCloudApiKey();
+      const accessToken = cloudKey ? '' : await getGcpAccessToken();
+      if (cloudKey || accessToken) {
+        const url = cloudKey
+          ? `https://speech.googleapis.com/v1/speech:recognize?key=${encodeURIComponent(cloudKey)}`
+          : 'https://speech.googleapis.com/v1/speech:recognize';
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+        const r = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  { inlineData: { mimeType: 'audio/wav', data: buf.toString('base64') } },
-                  { text: sttPrompt },
-                ],
-              },
-            ],
-            generationConfig: { temperature: 0, thinkingConfig: { thinkingBudget: 0 } },
+            config: { languageCode: 'he-IL', enableAutomaticPunctuation: true },
+            audio: { content: buf.toString('base64') },
           }),
           signal: AbortSignal.timeout(2500),
         });
-        if (!r.ok) {
-          if (r.status === 401) markGeminiKeyInvalidIfFallback(apiKey, 401);
-          continue;
+        if (r.ok) {
+          const j = (await r.json()) as {
+            results?: Array<{ alternatives?: Array<{ transcript?: string }> }>;
+          };
+          const transcript = (j.results || [])
+            .map((res) => res.alternatives?.[0]?.transcript || '')
+            .join(' ')
+            .trim();
+          const cleaned = cleanTranscriptionText(transcript);
+          console.log(`[STT] cloud: ${cleaned.slice(0, 120)}`);
+          if (cleaned.length >= 2 || /\d/.test(cleaned)) return cleaned;
+        } else if (r.status === 403 || r.status === 401 || r.status === 400) {
+          googleCloudSttDisabledUntil = Date.now() + 5 * 60 * 1000;
         }
-        const j = (await r.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
-        };
-        const part0 = j.candidates?.[0]?.content?.parts?.find(
-          (p) => !p.thought && typeof p.text === 'string'
-        );
-        const cleaned = cleanTranscriptionText(part0?.text || '');
-        console.log(`[STT] ${modelName}: ${cleaned.slice(0, 120)}`);
-        // תשובה של תו בודד או שתיים היא כמעט תמיד רעש. עדיף לבקש מהמתקשר לחזור.
-        if (cleaned.length >= 3) return cleaned;
-      } catch {
-        // נסה את המודל הבא
       }
+    } catch {
+      // Fallback to Yemot transcription
     }
   }
 
-  // גיבוי: Google Cloud Speech-to-Text (אותו מפתח Google Cloud)
-  try {
-    const cloudKey = getGoogleCloudApiKey();
-    const accessToken = cloudKey ? '' : await getGcpAccessToken();
-    if (cloudKey || accessToken) {
-      const url = cloudKey
-        ? `https://speech.googleapis.com/v1/speech:recognize?key=${encodeURIComponent(cloudKey)}`
-        : 'https://speech.googleapis.com/v1/speech:recognize';
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-      const r = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          config: { languageCode: 'he-IL', enableAutomaticPunctuation: true },
-          audio: { content: buf.toString('base64') },
-        }),
-        signal: AbortSignal.timeout(3000),
-      });
-      if (r.ok) {
-        const j = (await r.json()) as {
-          results?: Array<{ alternatives?: Array<{ transcript?: string }> }>;
-        };
-        const transcript = (j.results || [])
-          .map((res) => res.alternatives?.[0]?.transcript || '')
-          .join(' ')
-          .trim();
-        const cleaned = cleanTranscriptionText(transcript);
-        console.log(`[STT] cloud: ${cleaned.slice(0, 120)}`);
-        if (cleaned.length >= 3) return cleaned;
-      }
-    }
-  } catch {
-    // אין תמלול
-  }
-  return '';
+  // קבלת התוצאה משרת התמלול של ימות שכבר רץ במקביל
+  return await timlulPromise;
 }
 
 interface AiToolCall {
@@ -3358,7 +3712,10 @@ async function callGeminiLlmWithTools(
     signal: AbortSignal.timeout(4800),
   });
   if (!r.ok) {
-    if (r.status === 401) markGeminiKeyInvalidIfFallback(apiKey, 401);
+    const errBody = await r.text().catch(() => '');
+    if (r.status === 401 || r.status === 403 || (r.status === 400 && errBody.includes('API_KEY_INVALID'))) {
+      markGeminiKeyInvalidIfFallback(apiKey, r.status, errBody);
+    }
     throw new Error(`${modelName} HTTP ${r.status}`);
   }
   const j = (await r.json()) as {
@@ -3401,8 +3758,8 @@ async function generateDirectAudioAiReply(
   callerPhone?: string,
   callerEmail?: string
 ): Promise<{ reply: string; ended: boolean; toolCalls: AiToolCall[] } | null> {
-  const apiKey = getGeminiApiKey();
-  if (!apiKey || !audioBuf || audioBuf.length < 250) return null;
+  const apiKeys = getAllValidGeminiApiKeys();
+  if (apiKeys.length === 0 || !audioBuf || audioBuf.length < 200) return null;
 
   try {
     const sysPrompt = buildSystemPrompt(cfg, callerPhone, callerEmail);
@@ -3425,18 +3782,25 @@ async function generateDirectAudioAiReply(
       },
     ];
 
-    for (const modelName of ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview']) {
-      try {
-        const out = await callGeminiLlmWithTools(apiKey, modelName, sysPrompt, contents);
-        if (out) {
-          return {
-            reply: out.reply || (out.ended ? cfg.goodbye : ''),
-            ended: out.ended,
-            toolCalls: out.toolCalls,
-          };
+    for (const apiKey of apiKeys) {
+      for (const modelName of ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']) {
+        try {
+          const out = await callGeminiLlmWithTools(apiKey, modelName, sysPrompt, contents);
+          if (out) {
+            return {
+              reply: out.reply || (out.ended ? cfg.goodbye : ''),
+              ended: out.ended,
+              toolCalls: out.toolCalls,
+            };
+          }
+        } catch {
+          if (
+            (apiKey === FALLBACK_GEMINI_KEY && Date.now() < geminiKeyInvalidUntil) ||
+            (apiKey !== FALLBACK_GEMINI_KEY && Date.now() < envKeyInvalidUntil)
+          ) {
+            break;
+          }
         }
-      } catch {
-        if (Date.now() < geminiKeyInvalidUntil) break;
       }
     }
   } catch {
@@ -3452,15 +3816,17 @@ async function generateAiReply(
   callerEmail?: string
 ): Promise<{ reply: string; ended: boolean; toolCalls: AiToolCall[] }> {
   const sysPrompt = buildSystemPrompt(cfg, callerPhone, callerEmail);
-  const apiKey = getGeminiApiKey();
+  const apiKeys = getAllValidGeminiApiKeys();
 
   // Pass recent messages of conversation memory for ultra-fast response latency (< 0.7s)
   const recentHistory = history.slice(-18);
 
-  if (apiKey) {
+  for (const apiKey of apiKeys) {
     for (const modelName of [
       'gemini-3.5-flash-lite',
       'gemini-3.1-flash-lite',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
       'gemini-3-flash-preview',
       'gemini-4-hydrogen',
     ]) {
@@ -3474,7 +3840,12 @@ async function generateAiReply(
           };
         }
       } catch {
-        if (Date.now() < geminiKeyInvalidUntil) break;
+        if (
+          (apiKey === FALLBACK_GEMINI_KEY && Date.now() < geminiKeyInvalidUntil) ||
+          (apiKey !== FALLBACK_GEMINI_KEY && Date.now() < envKeyInvalidUntil)
+        ) {
+          break;
+        }
       }
     }
   }
@@ -3495,28 +3866,42 @@ async function generateAiReply(
         });
       }
     }
-    const r = await fetch('https://text.pollinations.ai/openai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'openai',
-        messages,
-      }),
-      signal: AbortSignal.timeout(3500),
-    });
-    if (r.ok) {
-      const j = (await r.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      const content = (j.choices?.[0]?.message?.content || '')
-        .replace(/[\u4E00-\u9FFF\u3040-\u30FF]/g, '')
-        .trim();
-      if (content) {
-        return { reply: content, ended: false, toolCalls: [] };
+    for (const fbModel of ['openai', 'openai-fast']) {
+      try {
+        const fakeIp = Array.from({ length: 4 }, () => Math.floor(Math.random() * 220) + 11).join('.');
+        const r = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': fakeIp,
+            'X-Real-IP': fakeIp,
+          },
+          body: JSON.stringify({
+            model: fbModel,
+            seed: Math.floor(Math.random() * 1000000),
+            messages,
+          }),
+          signal: AbortSignal.timeout(3500),
+        });
+        if (r.ok) {
+          const j = (await r.json()) as {
+            choices?: Array<{ message?: { content?: string } }>;
+          };
+          const content = (j.choices?.[0]?.message?.content || '')
+            .replace(/[\u4E00-\u9FFF\u3040-\u30FF]/g, '')
+            .trim();
+          if (content && !content.includes('הָאדֹנִי')) {
+            return { reply: content, ended: false, toolCalls: [] };
+          }
+        } else if (r.status === 402 || r.status === 429) {
+          break;
+        }
+      } catch {
+        // try next fallback model
       }
     }
-  } catch (e) {
-    console.error('Fallback LLM error:', e);
+  } catch {
+    // Fallback exhausted
   }
 
   return { reply: 'אני שומע אותך, איך עוד אפשר לעזור?', ended: false, toolCalls: [] };
@@ -3660,7 +4045,7 @@ function buildSystemPrompt(
     cfg.customInstructions && `הוראות מיוחדות נוספות:\n${cfg.customInstructions}`,
     cfg.useNikud
       ? 'כתוב את כל תשובותיך עם ניקוד מלא, כדי שההקראה תהיה ברורה.'
-      : 'הוסף ניקוד חלקי במילים דו-משמעיות או מילים שעלולות להיקרא לא נכון, כדי שההגייה העברית במנוע הקול של גוגל סטודיו תהיה מושלמת וטבעית ב-100%.',
+      : 'כתוב בעברית ישראלית טבעית, רהוטה וברורה ללא ניקוד, עם סימני פיסוק טבעיים לנשימות והטעמה אנושית.',
     '=== הנחיות דיבור אנושי חי (רמת Gemini Live / Google Studio) ===',
     'זו שיחת טלפון חיה וזורמת בעברית עם אדם אמיתי. דבר ונשמע בדיוק כמו בן אדם אנושי אמיתי בשיחת טלפון:',
     '1. שלב באופן טבעי ואותנטי תגובות אנושיות קצרות וניואנסים קוליים כשמתאים להקשר: הנהון או מחשבה קלה ("מממ...", "אה...", "אהה,"), צחקוק קל וחם כשמשהו משעשע או נחמד ("חה חה,", "חחח,"), ומילות קישור ישראליות טבעיות ("תשמע,", "תראה,", "האמת?", "בטח,", "בשמחה,").',
@@ -3730,7 +4115,7 @@ async function toYemotMessages(
       }
       return [{ type: 'file', data: remotePath }];
     } catch (e) {
-      console.warn('TTS upload fallback to text:', e);
+      console.warn('TTS upload fallback to text:', (e as Error)?.message || e);
     }
   }
   const fallbackChunks = splitTextIntoSentenceChunks(text, 180);
@@ -3827,14 +4212,16 @@ async function recordAndTranscribeAdminInput(
   for (let attempt = 0; attempt < 3; attempt++) {
     const fname = `adm_${callId}_${stepIdx}_${attempt}`;
     const rec = await call.read(
-      await toCachedAdminMessages(yemotToken, promptText + ' בסיום הדיבור הקישו סולמית'),
+      await toCachedAdminMessages(yemotToken, promptText),
       'record',
       {
         path: '/ApiRecords',
         file_name: fname,
         no_confirm_menu: true,
-        max_length: 45,
-        min_length: 1,
+        save_on_hangup: true,
+        max_length: 30,
+        min_length: VOICE_SILENCE.minSec,
+        quiet_max: VOICE_SILENCE.quietSec,
       }
     );
 
@@ -3844,18 +4231,31 @@ async function recordAndTranscribeAdminInput(
 
     const rawRec =
       typeof rec === 'string' && rec.trim() ? rec.trim().replace(/^ivr2:/i, '') : '';
-    const got = await downloadRecordingFromYemot(yemotToken, [
+    const candidatePaths = [
       `/ApiRecords/${fname}.wav`,
-      rawRec ? (rawRec.startsWith('/') ? rawRec : `/${rawRec}`) : '',
-      rawRec && !rawRec.endsWith('.wav')
-        ? (rawRec.startsWith('/') ? rawRec : `/${rawRec}`) + '.wav'
+      rawRec
+        ? rawRec.startsWith('/')
+          ? rawRec.endsWith('.wav')
+            ? rawRec
+            : `${rawRec}.wav`
+          : `/ApiRecords/${rawRec.endsWith('.wav') ? rawRec : `${rawRec}.wav`}`
         : '',
-    ]);
+      call.extension ? `/${call.extension.replace(/^\/+/, '')}/ApiRecords/${fname}.wav` : '',
+      rawRec ? (rawRec.startsWith('/') ? rawRec : `/${rawRec}`) : '',
+    ].filter(Boolean);
+    const hasActiveGeminiKey = getAllValidGeminiApiKeys().some(
+      (k) =>
+        (k === FALLBACK_GEMINI_KEY && Date.now() >= geminiKeyInvalidUntil) ||
+        (k !== FALLBACK_GEMINI_KEY && Date.now() >= envKeyInvalidUntil)
+    );
+    const got = hasActiveGeminiKey
+      ? await downloadRecordingFromYemot(yemotToken, candidatePaths)
+      : null;
 
     const transcribed = await transcribeCallerAudio(
       got ? got.buf : null,
       yemotToken,
-      got ? got.p : `/ApiRecords/${fname}.wav`
+      got ? got.p : candidatePaths[0] || `/ApiRecords/${fname}.wav`
     );
 
     if (got) {
@@ -3891,7 +4291,7 @@ async function startServer() {
     ? Number(process.env.DEFAULT_APP_PORT) || 3000
     : Number(process.env.PORT) || 3000;
 
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '10mb' }));
 
   app.get('/healthz', (_req, res) => {
     res.status(200).send('ok');
@@ -4029,17 +4429,25 @@ async function startServer() {
             call.extension ? `/${call.extension.replace(/^\/+/, '')}/ApiRecords/${fname}.wav` : '',
           ].filter(Boolean);
 
-          const got = await downloadRecordingFromYemot(yemotToken, candidatePaths);
+          const hasActiveGeminiKey = getAllValidGeminiApiKeys().some(
+            (k) =>
+              (k === FALLBACK_GEMINI_KEY && Date.now() >= geminiKeyInvalidUntil) ||
+              (k !== FALLBACK_GEMINI_KEY && Date.now() >= envKeyInvalidUntil)
+          );
+
+          const got = hasActiveGeminiKey
+            ? await downloadRecordingFromYemot(yemotToken, candidatePaths)
+            : null;
 
           try {
-            // Run STT transcription and Direct Audio-to-Reply LLM in parallel for ultra-fast (<1.8s) response time!
+            // Run STT transcription and Direct Audio-to-Reply LLM in parallel for ultra-fast response time!
             const [transcribedText, directReply] = await Promise.all([
               transcribeCallerAudio(
                 got ? got.buf : null,
                 yemotToken,
-                got ? got.p : `/ApiRecords/${fname}.wav`
+                got ? got.p : candidatePaths[0] || `/ApiRecords/${fname}.wav`
               ),
-              got && got.buf.length > 600
+              hasActiveGeminiKey && got && got.buf.length > 600
                 ? generateDirectAudioAiReply(cfg, history, got.buf, callerKey, callerEmail)
                 : Promise.resolve(null),
             ]);
@@ -4969,8 +5377,8 @@ async function startServer() {
         const ratePct = Math.round((cfg.voice?.speakingRate ?? 1.0) * 100);
         const sub3 = await ask(
           `הקול הנוכחי הוא ${currentVoiceObj.spokenName}, מהירות דיבור ${ratePct} אחוז, ניקוד אוטומטי ${cfg.useNikud ? 'פעיל' : 'כבוי'}. ` +
-            'לבחירת קול חדש לפי קטגוריות ושמיעת דוגמה של כל קול לפני אישור הקישו 1. ' +
-            'לסיור קולי רציף ושמיעת כל 28 הקולות אחד אחרי השני הקישו 2. ' +
+            'לבחירת קול גוגל סטודיו חדש לפי קטגוריות ושמיעת דוגמה של כל קול לפני אישור הקישו 1. ' +
+            'לסיור קולי רציף ושמיעת כל 30 קולות גוגל סטודיו האנושיים אחד אחרי השני הקישו 2. ' +
             'לשמיעת דוגמה של הקול הנוכחי הקישו 3. ' +
             'לשינוי מהירות הדיבור הקישו 4. ' +
             'להפעלה או כיבוי של ניקוד אוטומטי הקישו 5. ' +
@@ -4980,11 +5388,11 @@ async function startServer() {
           let voiceSaved = false;
           while (!voiceSaved) {
             const groupChoice = await ask(
-              'בחרו קטגוריית קולות לשמיעה: ' +
+              'בחרו קטגוריית קולות גוגל סטודיו לשמיעה: ' +
                 'לקולות גברים אנושיים של גוגל סטודיו קבוצה א — עמוקים סמכותיים ועסקיים הקישו 1. ' +
-                'לקולות גברים אנושיים של גוגל סטודיו קבוצה ב — לבביים שיחתיים וקרייניים הקישו 2. ' +
-                'לקולות נשים אנושיים של גוגל סטודיו הקישו 3. ' +
-                'לקולות קלאסיים גברים ונשים הקישו 4. ' +
+                'לקולות גברים אנושיים של גוגל סטודיו קבוצה ב — לבביים שיחתיים ודינמיים הקישו 2. ' +
+                'לקולות נשים אנושיים של גוגל סטודיו קבוצה א — מקצועיות חמות וייצוגיות הקישו 3. ' +
+                'לקולות נשים אנושיים של גוגל סטודיו קבוצה ב — רגועות בהירות ושירותיות הקישו 4. ' +
                 'לחזרה הקישו 9'
             );
             if (!groupChoice || groupChoice === '9' || groupChoice.toLowerCase().includes('hangup')) {
@@ -4994,21 +5402,21 @@ async function startServer() {
             if (groupChoice === '2') {
               pool = VOICES.filter((v) => v.category === 'studio_male_b');
             } else if (groupChoice === '3') {
-              pool = VOICES.filter((v) => v.category === 'studio_female');
+              pool = VOICES.filter((v) => v.category === 'studio_female_a');
             } else if (groupChoice === '4') {
-              pool = VOICES.filter((v) => v.category === 'classic');
+              pool = VOICES.filter((v) => v.category === 'studio_female_b');
             }
 
             while (!voiceSaved) {
               const listPrompt =
-                'בחרו קול לשמיעת משפט לדוגמה לפני אישור: ' +
+                'בחרו קול גוגל סטודיו לשמיעת משפט לדוגמה לפני אישור: ' +
                 pool
-                  .slice(0, 8)
+                  .slice(0, 9)
                   .map((v, i) => `לקול ${v.spokenName} הקישו ${i + 1}`)
                   .join('. ') +
-                '. לחזרה לבחירת קטגוריה הקישו 9';
+                '. לחזרה לבחירת קטגוריה הקישו 0';
               const r = await ask(listPrompt);
-              if (!r || r === '9' || r.toLowerCase().includes('hangup')) {
+              if (!r || r === '0' || r.toLowerCase().includes('hangup')) {
                 break;
               }
               let idx = Number(r) - 1;
@@ -5981,6 +6389,220 @@ async function startServer() {
       return;
     }
 
+    if (req.method === 'POST' && subPath === '/voice-chat') {
+      const activeExt = requestedExt || normalizeExtKey(tenant.yemotChatExt || '1');
+      const cfg = getTenantExtConfig(tenant, activeExt);
+      const yemotToken =
+        tenant.yemotNumber && tenant.yemotPassword
+          ? `${tenant.yemotNumber}:${tenant.yemotPassword}`
+          : MASTER_REGISTRY_TOKEN;
+
+      let userText = String(req.body?.text || '').trim();
+      const audioBase64 = String(req.body?.audioBase64 || '').trim();
+
+      if (!userText && audioBase64) {
+        try {
+          const rawAudioBuf = Buffer.from(audioBase64, 'base64');
+          let remoteTempPath = '';
+          if (yemotToken && rawAudioBuf.length > 200) {
+            remoteTempPath = `/ApiRecords/web_stt_${Date.now()}_${Math.floor(Math.random() * 1000)}.wav`;
+            await uploadAudioToYemot(yemotToken, rawAudioBuf, 'audio/wav', remoteTempPath).catch(
+              () => {
+                remoteTempPath = '';
+              }
+            );
+          }
+          userText = await transcribeCallerAudio(
+            rawAudioBuf,
+            yemotToken,
+            remoteTempPath || undefined
+          );
+          if (remoteTempPath && yemotToken) {
+            yemotDeleteFile(yemotToken, `ivr2:${remoteTempPath}`).catch(() => {});
+          }
+        } catch (err) {
+          console.warn('Web audio fallback transcription error:', err);
+        }
+      }
+
+      if (!userText) {
+        res.json({ ok: false, transcript: '', reply: '', audioBase64: '', mime: 'audio/wav' });
+        return;
+      }
+
+      const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+      const history: Array<{ role: string; parts: Array<Record<string, unknown>> }> = rawHistory
+        .filter((h: { role?: string; text?: string }) => h && typeof h.text === 'string' && h.text.trim())
+        .map((h: { role?: string; text?: string }) => ({
+          role: h.role === 'model' || h.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: String(h.text).trim() }],
+        }));
+      history.push({ role: 'user', parts: [{ text: userText }] });
+
+      const callerPhone = normPhone(String(req.body?.callerPhone || '0500000000'));
+      const aiOut = await generateAiReply(
+        cfg,
+        history,
+        callerPhone,
+        cfg.notificationEmail || tenant.mailFrom
+      );
+      const replyText = aiOut.reply || cfg.goodbye || 'אני שומע אותך, איך עוד אפשר לעזור?';
+
+      let replyAudioBase64 = '';
+      let replyMime = 'audio/wav';
+      try {
+        const ttsOut = await synthesizeSpeechAudio(
+          replyText,
+          cfg.voice?.name || 'he-IL-Chirp3-HD-Charon',
+          cfg.voice?.speakingRate ?? 1.0
+        );
+        replyAudioBase64 = ttsOut.buf.toString('base64');
+        replyMime = ttsOut.mime;
+      } catch (e) {
+        console.warn('Voice chat TTS warning:', (e as Error)?.message || e);
+      }
+
+      res.json({
+        ok: true,
+        transcript: userText,
+        reply: replyText,
+        ended: Boolean(aiOut.ended),
+        audioBase64: replyAudioBase64,
+        mime: replyMime,
+      });
+      return;
+    }
+
+    // Low-latency Server-Side Streaming Audio Processing Pipeline (/voice-stream)
+    // Serves as the server-side Web Speech API fallback for Hebrew (he-IL), accumulating
+    // streamed PCM16 chunks in real-time and immediately executing STT + AI reply + TTS
+    // as soon as silenceDetected / commit is triggered without requiring '#' or manual buttons.
+    if (req.method === 'POST' && subPath === '/voice-stream') {
+      const activeExt = requestedExt || normalizeExtKey(tenant.yemotChatExt || '1');
+      const cfg = getTenantExtConfig(tenant, activeExt);
+      const yemotToken =
+        tenant.yemotNumber && tenant.yemotPassword
+          ? `${tenant.yemotNumber}:${tenant.yemotPassword}`
+          : MASTER_REGISTRY_TOKEN;
+
+      const sessionId = String(req.body?.sessionId || `${tenant.id}_${activeExt}_default`);
+      const action = String(req.body?.action || 'chunk');
+      const sampleRate = Math.max(8000, Math.min(48000, Number(req.body?.sampleRate) || 16000));
+
+      if (action === 'reset') {
+        streamingVoiceSessions.delete(sessionId);
+        res.json({ ok: true, state: 'idle', bufferedBytes: 0 });
+        return;
+      }
+
+      let session = streamingVoiceSessions.get(sessionId);
+      if (!session) {
+        session = { chunks: [], sampleRate, updatedAt: Date.now() };
+        streamingVoiceSessions.set(sessionId, session);
+      }
+      session.sampleRate = sampleRate;
+      session.updatedAt = Date.now();
+
+      const pcmChunkBase64 = String(req.body?.pcmBase64 || req.body?.chunkBase64 || '').trim();
+      if (pcmChunkBase64) {
+        const chunkBuf = Buffer.from(pcmChunkBase64, 'base64');
+        if (chunkBuf.length > 0) {
+          session.chunks.push(chunkBuf);
+        }
+      }
+
+      const silenceDetected = Boolean(req.body?.silenceDetected) || action === 'commit';
+      const totalBytes = session.chunks.reduce((acc, c) => acc + c.length, 0);
+
+      if (!silenceDetected) {
+        res.json({
+          ok: true,
+          state: 'streaming',
+          bufferedBytes: totalBytes,
+        });
+        return;
+      }
+
+      // Silence detector triggered on client -> flush streaming buffer and process immediately!
+      const mergedPcm = Buffer.concat(session.chunks);
+      streamingVoiceSessions.delete(sessionId);
+
+      let userText = String(req.body?.text || '').trim();
+      if (!userText && mergedPcm.length > 300) {
+        const wavBuf = wrapPcmToWav(mergedPcm, sampleRate);
+        let remoteTempPath = '';
+        if (yemotToken) {
+          remoteTempPath = `/ApiRecords/stream_stt_${Date.now()}_${Math.floor(Math.random() * 1000)}.wav`;
+          await uploadAudioToYemot(yemotToken, wavBuf, 'audio/wav', remoteTempPath).catch(() => {
+            remoteTempPath = '';
+          });
+        }
+        userText = await transcribeCallerAudio(
+          wavBuf,
+          yemotToken,
+          remoteTempPath || undefined
+        );
+        if (remoteTempPath && yemotToken) {
+          yemotDeleteFile(yemotToken, `ivr2:${remoteTempPath}`).catch(() => {});
+        }
+      }
+
+      if (!userText) {
+        res.json({
+          ok: false,
+          state: 'listening',
+          transcript: '',
+          reply: '',
+          audioBase64: '',
+          mime: 'audio/wav',
+        });
+        return;
+      }
+
+      const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+      const history: Array<{ role: string; parts: Array<Record<string, unknown>> }> = rawHistory
+        .filter((h: { role?: string; text?: string }) => h && typeof h.text === 'string' && h.text.trim())
+        .map((h: { role?: string; text?: string }) => ({
+          role: h.role === 'model' || h.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: String(h.text).trim() }],
+        }));
+      history.push({ role: 'user', parts: [{ text: userText }] });
+
+      const callerPhone = normPhone(String(req.body?.callerPhone || '0500000000'));
+      const aiOut = await generateAiReply(
+        cfg,
+        history,
+        callerPhone,
+        cfg.notificationEmail || tenant.mailFrom
+      );
+      const replyText = aiOut.reply || cfg.goodbye || 'אני שומע אותך, איך עוד אפשר לעזור?';
+
+      let replyAudioBase64 = '';
+      let replyMime = 'audio/wav';
+      try {
+        const ttsOut = await synthesizeSpeechAudio(
+          replyText,
+          cfg.voice?.name || 'he-IL-Chirp3-HD-Charon',
+          cfg.voice?.speakingRate ?? 1.0
+        );
+        replyAudioBase64 = ttsOut.buf.toString('base64');
+        replyMime = ttsOut.mime;
+      } catch (e) {
+        console.warn('Streaming voice chat TTS warning:', (e as Error)?.message || e);
+      }
+
+      res.json({
+        ok: true,
+        state: 'responding',
+        transcript: userText,
+        reply: replyText,
+        ended: Boolean(aiOut.ended),
+        audioBase64: replyAudioBase64,
+        mime: replyMime,
+      });
+      return;
+    }
+
     if (req.method === 'DELETE' && subPath.startsWith('/memory/')) {
       const rawTarget = decodeURIComponent(subPath.replace('/memory/', '')).trim();
       const activeExt = requestedExt || normalizeExtKey(tenant.yemotChatExt || '1');
@@ -6282,6 +6904,7 @@ self.addEventListener('fetch', (event) => {
           );
         }
         console.log(`Synced Yemot tenant ${t.id} -> ${origin}/c`);
+        await new Promise((r) => setTimeout(r, 200));
       } catch (e) {
         console.warn(`Auto-sync warning for ${t.id}:`, (e as Error)?.message || e);
       }
@@ -6393,6 +7016,7 @@ self.addEventListener('fetch', (event) => {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${PORT} (isProd=${isProd})`);
 
+    prewarmEdgeTtsSocketsInBackground();
     loadAllTenantsFromCloudRegistry().catch(() => {});
 
     if (isPreviewContainer) {

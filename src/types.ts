@@ -203,6 +203,7 @@ export const DEFAULT_VOICES: VoiceOption[] = [
   { name: 'he-IL-Chirp3-HD-Algenib', label: 'גוגל סטודיו איתן (Algenib) — גבר ישראלי אנושי, סמכותי, חד וברור' },
   { name: 'he-IL-Chirp3-HD-Sadaltager', label: 'גוגל סטודיו מאיר (Sadaltager) — גבר ישראלי אנושי, בוגר, חכם ומרגיע' },
   { name: 'he-IL-Chirp3-HD-Rasalgethi', label: 'גוגל סטודיו דורון (Rasalgethi) — גבר ישראלי אנושי, רהוט, עמוק ורשמי' },
+  { name: 'he-IL-Chirp3-HD-Gacrux', label: 'גוגל סטודיו אייל (Gacrux) — גבר ישראלי אנושי, בשל, יציב ומקצועי' },
   // קולות גברים אנושיים — גוגל סטודיו (קבוצה ב: שיחתיים, לבביים ודינמיים)
   { name: 'he-IL-Chirp3-HD-Puck', label: 'גוגל סטודיו נועם (Puck) — גבר ישראלי אנושי, צעיר, לבבי, חייכני וזורם' },
   { name: 'he-IL-Chirp3-HD-Enceladus', label: 'גוגל סטודיו עמית (Enceladus) — גבר ישראלי אנושי, נעים, קשוב ושירותי' },
@@ -221,11 +222,11 @@ export const DEFAULT_VOICES: VoiceOption[] = [
   { name: 'he-IL-Chirp3-HD-Callirrhoe', label: 'גוגל סטודיו דנה (Callirrhoe) — אישה ישראלית אנושית, לבבית, זורמת ונעימה' },
   { name: 'he-IL-Chirp3-HD-Despina', label: 'גוגל סטודיו רוני (Despina) — אישה ישראלית אנושית, חדה, עניינית וברורה' },
   { name: 'he-IL-Chirp3-HD-Laomedeia', label: 'גוגל סטודיו תמר (Laomedeia) — אישה ישראלית אנושית, אנרגטית, חיונית ומזמינה' },
-  // קולות קלאסיים (ממופים לקולות גוגל סטודיו אנושיים לתאימות מלאה)
-  { name: 'he-IL-Wavenet-B', label: 'סטודיו קלאסי B (Iapetus) — גבר ישראלי ייצוגי, עמוק ורהוט' },
-  { name: 'he-IL-Wavenet-D', label: 'סטודיו קלאסי D (Charon) — גבר ישראלי טבעי ושיחתי' },
-  { name: 'he-IL-Wavenet-A', label: 'סטודיו קלאסי A (Aoede) — אישה ישראלית נעימה וברורה' },
-  { name: 'he-IL-Wavenet-C', label: 'סטודיו קלאסי C (Leda) — אישה ישראלית רשמית ורהוטה' },
+  { name: 'he-IL-Chirp3-HD-Erinome', label: 'גוגל סטודיו נועה (Erinome) — אישה ישראלית אנושית, עדינה,רהוטה ומדויקת' },
+  { name: 'he-IL-Chirp3-HD-Pulcherrima', label: 'גוגל סטודיו ענבל (Pulcherrima) — אישה ישראלית אנושית, מרשימה, חמה ובהירה' },
+  { name: 'he-IL-Chirp3-HD-Sulafat', label: 'גוגל סטודיו טל (Sulafat) — אישה ישראלית אנושית, נינוחה, קשובה וטבעית' },
+  { name: 'he-IL-Chirp3-HD-Vindemiatrix', label: 'גוגל סטודיו ליאור (Vindemiatrix) — אישה ישראלית אנושית, בוגרת, מכובדת ומרגיעה' },
+  { name: 'he-IL-Chirp3-HD-Achernar', label: 'גוגל סטודיו איילת (Achernar) — אישה ישראלית אנושית, נמרצת, שמחה ושירותית' },
 ];
 
 export const DEFAULT_ROLE_PARAMS: RoleSpecificParams = {
@@ -362,7 +363,7 @@ export const DEFAULT_CONFIG: TenantConfig = {
     images: true,
   },
   voice: {
-    name: 'he-IL-Wavenet-B',
+    name: 'he-IL-Chirp3-HD-Charon',
     speakingRate: 1.0,
   },
   yemotChatExt: '1',

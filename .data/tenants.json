@@ -10,8 +10,8 @@
     "lastCallDay": "2026-11-19",
     "yemotChatExt": "1",
     "yemotAdminExt": "2",
-    "yemotSyncedAt": "2026-11-20T06:43:48.429Z",
-    "updatedAt": "2026-11-23T17:51:42.972Z",
+    "yemotSyncedAt": "2026-11-26T08:24:43.600Z",
+    "updatedAt": "2026-11-26T08:24:43.601Z",
     "config": {
       "enabled": true,
       "role": "free_chat",
@@ -24,7 +24,7 @@
       "style": "warm",
       "voice": {
         "provider": "google",
-        "name": "he-IL-Wavenet-B",
+        "name": "he-IL-Chirp3-HD-Iapetus",
         "speakingRate": 1
       },
       "greeting": "שלום, אני רובי בוט, במה תרצה שנעסוק היום?",
@@ -138,7 +138,7 @@
         "style": "warm",
         "voice": {
           "provider": "google",
-          "name": "he-IL-Wavenet-B",
+          "name": "he-IL-Chirp3-HD-Iapetus",
           "speakingRate": 1
         },
         "greeting": "שלום, אני רובי בוט, במה תרצה שנעסוק היום?",
@@ -240,9 +240,47 @@
         }
       }
     },
-    "memory": {},
+    "memory": {
+      "0501234567": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "שלום אני רובי בוט במה תרצה שנעסוק היום"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "היי! שונא את הבלבול – היום זה אני רובי, ולא הטלפון בשיחות הקודמות. איך אפשר לעזור לך היום? רוצה לדבר על חידוש טכנולוגי, חידה מחשבתית, או אולי לקבל עצה קטנה לגבי סדר היום? לעזור זה עלי, כזהן."
+            }
+          ]
+        }
+      ]
+    },
     "extensionMemories": {
-      "1": {}
+      "1": {
+        "0501234567": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום אני רובי בוט במה תרצה שנעסוק היום"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "היי! שונא את הבלבול – היום זה אני רובי, ולא הטלפון בשיחות הקודמות. איך אפשר לעזור לך היום? רוצה לדבר על חידוש טכנולוגי, חידה מחשבתית, או אולי לקבל עצה קטנה לגבי סדר היום? לעזור זה עלי, כזהן."
+              }
+            ]
+          }
+        ]
+      }
     },
     "yemotPassword": "317304103"
   },
@@ -257,8 +295,8 @@
     "lastCallDay": "2026-11-18",
     "yemotChatExt": "2",
     "yemotAdminExt": "3",
-    "yemotSyncedAt": "2026-11-23T18:21:53.374Z",
-    "updatedAt": "2026-11-23T18:21:53.374Z",
+    "yemotSyncedAt": "2026-11-26T08:24:44.810Z",
+    "updatedAt": "2026-11-26T08:24:44.811Z",
     "config": {
       "enabled": true,
       "role": "free_chat",
@@ -271,7 +309,7 @@
       "style": "warm",
       "voice": {
         "provider": "google",
-        "name": "he-IL-Wavenet-B",
+        "name": "he-IL-Chirp3-HD-Schedar",
         "speakingRate": 1
       },
       "greeting": "שלום, אני רובי, במה אפשר לעזור?",
@@ -330,7 +368,7 @@
         "images": true
       },
       "maxMinutes": 10,
-      "useNikud": false,
+      "useNikud": true,
       "yemotChatExt": "2",
       "yemotAdminExt": "3",
       "notificationEmail": "",
@@ -385,7 +423,7 @@
         "style": "warm",
         "voice": {
           "provider": "google",
-          "name": "he-IL-Wavenet-B",
+          "name": "he-IL-Chirp3-HD-Schedar",
           "speakingRate": 1
         },
         "greeting": "שלום, אני רובי, במה אפשר לעזור?",
@@ -444,7 +482,7 @@
           "images": true
         },
         "maxMinutes": 10,
-        "useNikud": false,
+        "useNikud": true,
         "yemotChatExt": "2",
         "yemotAdminExt": "3",
         "notificationEmail": "",
@@ -846,16 +884,16 @@
   "0772610845": {
     "id": "0772610845",
     "name": "יצחק שמחה מושקוביץ",
-    "tokenSalt": "08a9dc0767a4a4692cf94380506c82b6",
-    "tokenHash": "59a7255648ae1521b7552a8336d0ec71a9ae26e6178ed777600e7fbfca672383",
+    "tokenSalt": "b2e1e2ec84f36cfdc02395c7ef5572c0",
+    "tokenHash": "213d37b8634f493169e3bd733e2467c4a5c772761b570b2806e4b0d94e3c6260",
     "yemotNumber": "0772610845",
     "dailyCallLimit": 200,
-    "callsToday": 8,
-    "lastCallDay": "2026-11-23",
-    "yemotChatExt": "1",
+    "callsToday": 2,
+    "lastCallDay": "2026-11-24",
+    "yemotChatExt": "root",
     "yemotAdminExt": "2",
-    "yemotSyncedAt": "2026-11-18T00:18:28.729Z",
-    "updatedAt": "2026-11-23T18:04:38.860Z",
+    "yemotSyncedAt": "2026-11-26T08:24:46.010Z",
+    "updatedAt": "2026-11-26T08:24:46.011Z",
     "config": {
       "enabled": true,
       "role": "receptionist",
@@ -865,15 +903,15 @@
       "topicsMode": "allowed",
       "topics": [
         "רק מה שמזכיר אנושי היה משוחח עם לקוחות, טכני בלבד, בלי שאלות או תשובות שלא קשורות ישירות לעסק.",
-        "יצירת תמונות שירים סרטונים קבצים וכדומה אסורה בהחלט! עבור הלקוח! כי אתה רק מזכיר, ואתה לא יכול ולא מיועד לזה!",
-        "דיבור שיחת חולין כגון חדשות פוליטיקה ושיחה חברית אסורה בהחלט, כי אתה רק מזכיר!"
+        "יצירת תמונות סרטונים שירים קבצים וכדומה ללקוח, אסורה בהחלט! כי אתה רק מזכיר של החברה  וכביכול אין לך בכלל אפשרות ליצור את הדברים האלו!",
+        "דיבור שיחת חולין, כגון חדשות פוליטיקה, וכל דבר שאינו קשור לחברה, ולעבודתך בתור מזכיר, אסורה בהחלט! כי אתה סך הכל מזכיר!"
       ],
       "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
-      "style": "brief",
+      "style": "formal",
       "voice": {
         "provider": "google",
-        "name": "he-IL-Chirp3-HD-Enceladus",
-        "speakingRate": 1
+        "name": "he-IL-Chirp3-HD-Sadachbia",
+        "speakingRate": 1.15
       },
       "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
       "goodbye": "תודה רבה ולהתראות.",
@@ -932,7 +970,7 @@
       },
       "maxMinutes": 15,
       "useNikud": true,
-      "yemotChatExt": "1",
+      "yemotChatExt": "root",
       "yemotAdminExt": "2",
       "notificationEmail": "",
       "autoSyncYemot": false,
@@ -944,7 +982,7 @@
           "ownerTitle": "מנהל כללי",
           "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
           "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
-          "faqAnswers": "",
+          "faqAnswers": "izmmlf@gmail.com",
           "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
           "sendSummaryNote": true
         },
@@ -974,123 +1012,6 @@
       }
     },
     "extensions": {
-      "1": {
-        "enabled": true,
-        "role": "receptionist",
-        "businessName": "M-1000",
-        "businessInfo": "",
-        "customInstructions": "",
-        "topicsMode": "allowed",
-        "topics": [
-          "רק מה שמזכיר אנושי היה משוחח עם לקוחות, טכני בלבד, בלי שאלות או תשובות שלא קשורות ישירות לעסק.",
-          "יצירת תמונות שירים סרטונים קבצים וכדומה אסורה בהחלט! עבור הלקוח! כי אתה רק מזכיר, ואתה לא יכול ולא מיועד לזה!",
-          "דיבור שיחת חולין כגון חדשות פוליטיקה ושיחה חברית אסורה בהחלט, כי אתה רק מזכיר!"
-        ],
-        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
-        "style": "brief",
-        "voice": {
-          "provider": "google",
-          "name": "he-IL-Chirp3-HD-Enceladus",
-          "speakingRate": 1
-        },
-        "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
-        "goodbye": "תודה רבה ולהתראות.",
-        "consentMessage": "",
-        "access": {
-          "mode": "all",
-          "numbers": []
-        },
-        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
-        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
-        "schedule": {
-          "enabled": false,
-          "tz": "Asia/Jerusalem",
-          "days": [
-            {
-              "open": true,
-              "from": "08:00",
-              "to": "20:00"
-            },
-            {
-              "open": true,
-              "from": "08:00",
-              "to": "20:00"
-            },
-            {
-              "open": true,
-              "from": "08:00",
-              "to": "20:00"
-            },
-            {
-              "open": true,
-              "from": "08:00",
-              "to": "20:00"
-            },
-            {
-              "open": true,
-              "from": "08:00",
-              "to": "20:00"
-            },
-            {
-              "open": true,
-              "from": "08:00",
-              "to": "20:00"
-            },
-            {
-              "open": false,
-              "from": "08:00",
-              "to": "20:00"
-            }
-          ]
-        },
-        "tools": {
-          "email": true,
-          "fax": false,
-          "images": false
-        },
-        "maxMinutes": 15,
-        "useNikud": true,
-        "yemotChatExt": "1",
-        "yemotAdminExt": "2",
-        "notificationEmail": "",
-        "autoSyncYemot": false,
-        "handsFreeMode": true,
-        "handsFreeAutoStopSec": 4,
-        "roleParams": {
-          "receptionist": {
-            "ownerName": "משה לייב פרידמן",
-            "ownerTitle": "מנהל כללי",
-            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
-            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
-            "faqAnswers": "",
-            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
-            "sendSummaryNote": true
-          },
-          "sales": {
-            "productsCatalog": "",
-            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
-            "currentPromo": "",
-            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
-            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
-            "persuasionStyle": "charismatic"
-          },
-          "customer_service": {
-            "supportedServices": "",
-            "troubleshootingGuide": "",
-            "refundWarrantyPolicy": "",
-            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
-            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
-            "empathyLevel": "practical"
-          },
-          "free_chat": {
-            "botPersonaName": "רובי",
-            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
-            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
-            "contentFilterLevel": "strict_kosher",
-            "conversationMode": "warm_friend"
-          }
-        }
-      },
       "root": {
         "enabled": true,
         "role": "receptionist",
@@ -1104,11 +1025,11 @@
           "דיבור שיחת חולין, כגון חדשות פוליטיקה, וכל דבר שאינו קשור לחברה, ולעבודתך בתור מזכיר, אסורה בהחלט! כי אתה סך הכל מזכיר!"
         ],
         "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
-        "style": "brief",
+        "style": "formal",
         "voice": {
           "provider": "google",
-          "name": "he-IL-Chirp3-HD-Enceladus",
-          "speakingRate": 1
+          "name": "he-IL-Chirp3-HD-Sadachbia",
+          "speakingRate": 1.15
         },
         "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
         "goodbye": "תודה רבה ולהתראות.",
@@ -1179,7 +1100,7 @@
             "ownerTitle": "מנהל כללי",
             "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
             "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
-            "faqAnswers": "",
+            "faqAnswers": "izmmlf@gmail.com",
             "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
             "sendSummaryNote": true
           },
@@ -1209,9 +1130,599 @@
         }
       }
     },
-    "memory": {},
+    "memory": {
+      "0533155447": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "שלום אתה שומע אותי עכשיו"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "תמסור לו שיצחק חיפש אותו בסדר"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "אני אומר שיצחק חיפש אותו בסדר"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "הביטוי דיעבד ישבתי בדוא... \n\nשֶׁלּוּ?\n\nבְּכוֹל מַהֵּ הוּא?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "אני לא שומע אותך טוב אתה לא מדבר ברור"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "אם אתה שומע אותי תגיד לי קוקוריקו"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "מה השעה עכשיו"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "סליחה, בנושא הזה איני מוסמך לספק מידע. אפשר לעזור במשהו אחר?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "ERROR_SR"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "מה נשמע"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "הי, מה נשמע אצלך? איך עבר היום?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "ERROR_SR"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+            }
+          ]
+        }
+      ]
+    },
     "extensionMemories": {
-      "1": {},
+      "1": {
+        "0533155447": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום אתה שומע אותי עכשיו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "תמסור לו שיצחק חיפש אותו בסדר"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אני אומר שיצחק חיפש אותו בסדר"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הביטוי דיעבד ישבתי בדוא... \n\nשֶׁלּוּ?\n\nבְּכוֹל מַהֵּ הוּא?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אני לא שומע אותך טוב אתה לא מדבר ברור"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אם אתה שומע אותי תגיד לי קוקוריקו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "מה השעה עכשיו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "סליחה, בנושא הזה איני מוסמך לספק מידע. אפשר לעזור במשהו אחר?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "ERROR_SR"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "מה נשמע"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הי, מה נשמע אצלך? איך עבר היום?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "ERROR_SR"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          }
+        ]
+      },
+      "3": {
+        "0533155447": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום אתה שומע אותי עכשיו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "תמסור לו שיצחק חיפש אותו בסדר"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אני אומר שיצחק חיפש אותו בסדר"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הביטוי דיעבד ישבתי בדוא... \n\nשֶׁלּוּ?\n\nבְּכוֹל מַהֵּ הוּא?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אני לא שומע אותך טוב אתה לא מדבר ברור"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אם אתה שומע אותי תגיד לי קוקוריקו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "מה השעה עכשיו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "סליחה, בנושא הזה איני מוסמך לספק מידע. אפשר לעזור במשהו אחר?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "ERROR_SR"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "מה נשמע"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הי, מה נשמע אצלך? איך עבר היום?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "ERROR_SR"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "0533155447": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום אתה שומע אותי עכשיו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "תמסור לו שיצחק חיפש אותו בסדר"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אני אומר שיצחק חיפש אותו בסדר"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הביטוי דיעבד ישבתי בדוא... \n\nשֶׁלּוּ?\n\nבְּכוֹל מַהֵּ הוּא?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אני לא שומע אותך טוב אתה לא מדבר ברור"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "אם אתה שומע אותי תגיד לי קוקוריקו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "מה השעה עכשיו"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "סליחה, בנושא הזה איני מוסמך לספק מידע. אפשר לעזור במשהו אחר?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "ERROR_SR"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "מה נשמע"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "הי, מה נשמע אצלך? איך עבר היום?"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "ERROR_SR"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
+              }
+            ]
+          }
+        ]
+      },
       "root": {}
     },
     "yemotPassword": "317304103"
@@ -1227,24 +1738,27 @@
     "callsToday": 0,
     "lastCallDay": "2026-11-23",
     "yemotChatExt": "1",
-    "yemotAdminExt": "",
-    "yemotSyncedAt": "2026-11-23T16:51:40.752Z",
+    "yemotAdminExt": "2",
+    "yemotSyncedAt": "2026-11-26T08:24:47.252Z",
+    "updatedAt": "2026-11-26T08:24:47.253Z",
     "config": {
       "enabled": true,
       "role": "receptionist",
-      "businessName": "",
-      "businessInfo": "",
-      "customInstructions": "",
-      "topicsMode": "all",
-      "topics": [],
+      "businessName": "מנחם גלקופף",
+      "businessInfo": "מגיב לפניות בין אחת וחצי בצהרים לשתיים עשרה בלילה.n",
+      "customInstructions": "אתה מתנהג כמו מזכיר אנושי, לא מנהל שום שיחה מעבר לזה, בטח לא שיחה בעלת צליל חברי.nאתה לא יכול ליצור תמונות סרטונים שירים או קבצים לאף אחד, ללא יוצא מן הכלל.nאתה תתנהג כמו מזכיר אנושי, רק מה שמזכיר אנושי עושה את זה תעשה!",
+      "topicsMode": "allowed",
+      "topics": [
+        "רק טכני, כמו מזכיר אנושי, ולא שום דבר מעבר לזה. רק מה שקשור ישירות לתפקיד שלך."
+      ],
       "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
       "style": "formal",
       "voice": {
         "provider": "google",
-        "name": "he-IL-Chirp3-HD-Enceladus",
-        "speakingRate": 1.15
+        "name": "he-IL-Chirp3-HD-Orus",
+        "speakingRate": 1.1
       },
-      "greeting": "שלום, איך אפשר לעזור?",
+      "greeting": "שלום, מדבר המזכיר האישי של מנחם, מנחם אינו זמין כרגע, תרצו למסור לו משהו?",
       "goodbye": "תודה רבה ולהתראות.",
       "consentMessage": "",
       "access": {
@@ -1300,9 +1814,9 @@
         "images": false
       },
       "maxMinutes": 15,
-      "useNikud": false,
+      "useNikud": true,
       "yemotChatExt": "1",
-      "yemotAdminExt": "",
+      "yemotAdminExt": "2",
       "notificationEmail": "mmg@adag.co.il",
       "autoSyncYemot": false,
       "handsFreeMode": true,
@@ -1310,7 +1824,7 @@
       "roleParams": {
         "receptionist": {
           "ownerName": "מנחם גלקופף",
-          "ownerTitle": "מנהל המשרד",
+          "ownerTitle": "בוס",
           "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
           "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
           "faqAnswers": "מגיב לפניות בין עשר בערב לשתיים עשרה בלילה.",
@@ -1346,19 +1860,21 @@
       "1": {
         "enabled": true,
         "role": "receptionist",
-        "businessName": "",
-        "businessInfo": "",
-        "customInstructions": "",
-        "topicsMode": "all",
-        "topics": [],
+        "businessName": "מנחם גלקופף",
+        "businessInfo": "מגיב לפניות בין אחת וחצי בצהרים לשתיים עשרה בלילה.n",
+        "customInstructions": "אתה מתנהג כמו מזכיר אנושי, לא מנהל שום שיחה מעבר לזה, בטח לא שיחה בעלת צליל חברי.nאתה לא יכול ליצור תמונות סרטונים שירים או קבצים לאף אחד, ללא יוצא מן הכלל.nאתה תתנהג כמו מזכיר אנושי, רק מה שמזכיר אנושי עושה את זה תעשה!",
+        "topicsMode": "allowed",
+        "topics": [
+          "רק טכני, כמו מזכיר אנושי, ולא שום דבר מעבר לזה. רק מה שקשור ישירות לתפקיד שלך."
+        ],
         "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
         "style": "formal",
         "voice": {
           "provider": "google",
-          "name": "he-IL-Chirp3-HD-Enceladus",
-          "speakingRate": 1.15
+          "name": "he-IL-Chirp3-HD-Orus",
+          "speakingRate": 1.1
         },
-        "greeting": "שלום, איך אפשר לעזור?",
+        "greeting": "שלום, מדבר המזכיר האישי של מנחם, מנחם אינו זמין כרגע, תרצו למסור לו משהו?",
         "goodbye": "תודה רבה ולהתראות.",
         "consentMessage": "",
         "access": {
@@ -1414,9 +1930,9 @@
           "images": false
         },
         "maxMinutes": 15,
-        "useNikud": false,
+        "useNikud": true,
         "yemotChatExt": "1",
-        "yemotAdminExt": "",
+        "yemotAdminExt": "2",
         "notificationEmail": "mmg@adag.co.il",
         "autoSyncYemot": false,
         "handsFreeMode": true,
@@ -1424,7 +1940,7 @@
         "roleParams": {
           "receptionist": {
             "ownerName": "מנחם גלקופף",
-            "ownerTitle": "מנהל המשרד",
+            "ownerTitle": "בוס",
             "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
             "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
             "faqAnswers": "מגיב לפניות בין עשר בערב לשתיים עשרה בלילה.",
@@ -1460,7 +1976,6 @@
     "memory": {},
     "extensionMemories": {
       "1": {}
-    },
-    "updatedAt": "2026-11-23T17:51:51.378Z"
+    }
   }
 }

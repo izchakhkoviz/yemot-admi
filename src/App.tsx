@@ -322,13 +322,13 @@ export default function App() {
             />
           </div>
         ) : (
-          <div className="w-full max-w-md glass-card rounded-3xl p-8 sm:p-10 border border-white/10">
+          <div className="w-full max-w-md glass-card glass-card-hover animate-fade-up rounded-3xl p-8 sm:p-10 border border-white/10">
             {/* Minimalist Brand Emblem */}
             <div className="flex flex-col items-center text-center mb-8">
               <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center mb-3.5 shadow-lg shadow-black/50">
                 <Bot className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-extrabold text-white tracking-tight">
+              <h1 className="text-2xl font-extrabold text-gold-gradient tracking-tight">
                 ימות AI
               </h1>
               <p className="text-xs text-slate-400 mt-1">

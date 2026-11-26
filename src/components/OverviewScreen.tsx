@@ -30,6 +30,7 @@ import {
 } from '../types';
 import { deleteCallerMemory, previewTts, setupYemotExtensionAuto, updateConfig } from '../api';
 import { SecretsCard } from './SecretsCard';
+import { LiveVoiceChatSimulator } from './LiveVoiceChatSimulator';
 
 interface OverviewScreenProps {
   tenantId: string;
@@ -469,6 +470,15 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
           </div>
         </div>
       </div>
+
+      {/* LIVE CONTINUOUS HEBREW VOICE CHAT SIMULATOR (Web Speech API he-IL + Server STT) */}
+      <LiveVoiceChatSimulator
+        tenantId={tenantId}
+        token={token}
+        activeExt={activeExt}
+        config={config}
+        onNotify={onNotify}
+      />
 
       {/* SECTION 2: Active Extension Configuration Studio */}
       <form

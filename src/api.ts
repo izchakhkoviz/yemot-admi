@@ -348,6 +348,68 @@ export async function previewTts(
   });
 }
 
+export interface VoiceChatTurnPayload {
+  text?: string;
+  audioBase64?: string;
+  history: Array<{ role: 'user' | 'model'; text: string }>;
+  ext?: string;
+}
+
+export interface VoiceChatTurnResponse {
+  ok: boolean;
+  transcript: string;
+  reply: string;
+  ended?: boolean;
+  audioBase64: string;
+  mime: string;
+}
+
+export async function sendVoiceChatTurn(
+  tenantId: string,
+  token: string,
+  payload: VoiceChatTurnPayload
+): Promise<VoiceChatTurnResponse> {
+  const query = payload.ext ? `?ext=${encodeURIComponent(payload.ext.trim())}` : '';
+  return request<VoiceChatTurnResponse>(tenantId, token, `/voice-chat${query}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface StreamVoiceChunkPayload {
+  sessionId: string;
+  action: 'chunk' | 'commit' | 'reset';
+  pcmBase64?: string;
+  sampleRate?: number;
+  silenceDetected?: boolean;
+  text?: string;
+  history?: Array<{ role: 'user' | 'model'; text: string }>;
+  ext?: string;
+}
+
+export interface StreamVoiceChunkResponse {
+  ok: boolean;
+  state: 'idle' | 'streaming' | 'listening' | 'responding';
+  bufferedBytes?: number;
+  transcript?: string;
+  reply?: string;
+  ended?: boolean;
+  audioBase64?: string;
+  mime?: string;
+}
+
+export async function streamVoiceAudioChunk(
+  tenantId: string,
+  token: string,
+  payload: StreamVoiceChunkPayload
+): Promise<StreamVoiceChunkResponse> {
+  const query = payload.ext ? `?ext=${encodeURIComponent(payload.ext.trim())}` : '';
+  return request<StreamVoiceChunkResponse>(tenantId, token, `/voice-stream${query}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function deleteCallerMemory(
   tenantId: string,
   token: string,
