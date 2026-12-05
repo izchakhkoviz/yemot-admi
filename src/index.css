@@ -1,21 +1,38 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    --brand: #e2b857;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Heebo', 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
     direction: rtl;
-    background-color: #08090c;
-    color: #f4f4f6;
+    background-color: #050609;
+    color: #f8fafc;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: 'Rubik', 'Heebo', sans-serif;
+    letter-spacing: -0.015em;
   }
 
-  code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 }
 
@@ -23,31 +40,108 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ambient-canvas {
-  background-color: #08090c;
-  background-image:
-    radial-gradient(circle at 85% 10%, rgba(45, 212, 191, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.05) 0%, transparent 45%);
+::selection {
+  background: rgba(212, 168, 83, 0.35);
+  color: #ffffff;
 }
 
+/* Luxury Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 168, 83, 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 168, 83, 0.52);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Luxury Obsidian & Champagne-Gold Executive Canvas */
+.ambient-canvas {
+  background-color: #050609;
+  background-image:
+    radial-gradient(ellipse 85% 50% at 50% -15%, rgba(212, 168, 83, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 12%, rgba(16, 185, 129, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 45% at 12% 90%, rgba(212, 168, 83, 0.08) 0%, transparent 60%),
+    linear-gradient(180deg, #06080d 0%, #090c14 55%, #050609 100%);
+  background-attachment: fixed;
+}
+
+.ambient-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  z-index: 0;
+}
+
+/* Executive Luxury Glass Card with subtle champagne rim light */
 .glass-card {
-  background: linear-gradient(180deg, rgba(18, 20, 26, 0.94) 0%, rgba(12, 14, 18, 0.97) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    165deg,
+    rgba(18, 23, 35, 0.94) 0%,
+    rgba(10, 13, 21, 0.98) 100%
+  );
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.085);
   box-shadow:
-    0 20px 50px -12px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    0 24px 60px -15px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(212, 168, 83, 0.07),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+.glass-card-hover {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 168, 83, 0.35);
+  box-shadow:
+    0 28px 65px -12px rgba(0, 0, 0, 0.9),
+    0 0 28px -6px rgba(212, 168, 83, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
 }
 
 .glass-subcard {
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(
+    180deg,
+    rgba(14, 18, 28, 0.78) 0%,
+    rgba(9, 12, 19, 0.88) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.glass-subcard:hover {
+  border-color: rgba(212, 168, 83, 0.24);
 }
 
 .glass-input {
-  background: #0d0f14;
+  background: rgba(6, 8, 14, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #f8fafc;
-  transition: all 0.18s ease;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  transition: all 0.2s ease;
 }
 
 .glass-input::placeholder {
@@ -55,128 +149,47 @@
 }
 
 .glass-input:focus {
-  background: #11141b;
-  border-color: rgba(45, 212, 191, 0.65);
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
+  background: rgba(10, 13, 22, 0.98);
+  border-color: rgba(226, 184, 87, 0.75);
+  box-shadow:
+    0 0 0 3px rgba(212, 168, 83, 0.16),
+    inset 0 1px 2px rgba(0, 0, 0, 0.4);
   outline: none;
 }
 
+/* Champagne Gold Executive Action Button */
 .btn-glow {
-  background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
-  color: #090a0f;
+  background: linear-gradient(135deg, #f3d285 0%, #d4a853 50%, #b8862d 100%);
+  color: #08090d;
   font-weight: 800;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 238, 190, 0.45);
   box-shadow:
-    0 10px 24px -6px rgba(45, 212, 191, 0.35),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
-  transition: all 0.18s ease;
+    0 10px 28px -6px rgba(212, 168, 83, 0.42),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-glow:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fae09c 0%, #e0b660 50%, #c89638 100%);
   transform: translateY(-1px);
   box-shadow:
-    0 14px 28px -5px rgba(45, 212, 191, 0.5),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
-  filter: brightness(1.06);
+    0 14px 34px -5px rgba(212, 168, 83, 0.58),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
 }
 
 .btn-glow:active:not(:disabled) {
   transform: translateY(0px);
 }
 
-/* ===== שדרוג עיצובי: עומק, תנועה וקריאות ===== */
-
-:root {
-  color-scheme: dark;
-  --brand: #2dd4bf;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-::selection {
-  background: rgba(45, 212, 191, 0.35);
-  color: #ffffff;
-}
-
-/* גלילה דקורטיבית */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(45, 212, 191, 0.35) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(45, 212, 191, 0.28);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(45, 212, 191, 0.5);
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* טקסט עם גרדיאנט זהב */
+/* Champagne Gold Headline Gradient */
 .text-gold-gradient {
-  background: linear-gradient(120deg, #ccfbf1 0%, #2dd4bf 50%, #0d9488 100%);
+  background: linear-gradient(125deg, #fff7d6 0%, #ebd08b 45%, #c9993e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* כרטיס עם אפקט ריחוף עדין */
-.glass-card-hover {
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.glass-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: rgba(45, 212, 191, 0.22);
-  box-shadow:
-    0 24px 60px -14px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(45, 212, 191, 0.08),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-}
-
-/* רקע נוסף עם הילה זוהרת */
-.ambient-canvas {
-  background-color: #050816;
-  background-image:
-    radial-gradient(circle at 85% 8%, rgba(45, 212, 191, 0.10) 0%, transparent 42%),
-    radial-gradient(circle at 12% 88%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.015) 0%, transparent 60%);
-  background-attachment: fixed;
-}
-
-/* שכבת רעש עדינה לעומק */
-.ambient-canvas::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  z-index: 0;
-}
-
-/* כפתור ראשי: מעט יותר חי */
-.btn-glow {
-  letter-spacing: 0.01em;
-}
-
-.btn-glow:focus-visible,
-.glass-input:focus-visible {
-  outline: none;
-}
-
-/* כניסה חלקה של אלמנטים */
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -189,32 +202,14 @@ html {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.5s ease-out both;
+  animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* תג זיהוי גרסה: מציג את תווית הבנייה בפינה, כדי לדעת איזו גרסה רצה */
-body::after {
-  content: "build: v13-voice-fix";
-  position: fixed;
-  bottom: 6px;
-  left: 8px;
-  z-index: 9999;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-family: monospace;
-  color: #0b1020;
-  background: #2dd4bf;
-  opacity: 0.85;
-  pointer-events: none;
-}

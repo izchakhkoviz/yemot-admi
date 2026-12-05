@@ -140,8 +140,7 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
   const startWebSpeechRecognition = useCallback(() => {
     if (
       !continuousActiveRef.current ||
-      detectorStateRef.current === 'silence_detected' ||
-      detectorStateRef.current === 'responding_bot'
+      detectorStateRef.current === 'silence_detected'
     ) {
       return;
     }
@@ -180,8 +179,10 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
       };
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
-        if (detectorStateRef.current === 'responding_bot') {
+        // Immediate Barge-In: as soon as the caller starts speaking, stop the bot's voice playback immediately!
+        if (detectorStateRef.current === 'responding_bot' || currentAudioRef.current) {
           stopBotAudio();
+          transitionDetectorState('speaking_user');
         }
 
         let finalChunk = '';
@@ -204,7 +205,8 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
         const combinedPreview = `${pendingTranscriptRef.current} ${interimChunk}`.trim();
         if (combinedPreview) {
           setInterimText(combinedPreview);
-          if (detectorStateRef.current === 'listening') {
+          if (detectorStateRef.current === 'listening' || detectorStateRef.current === 'responding_bot') {
+            stopBotAudio();
             transitionDetectorState('speaking_user');
           }
         }
@@ -213,8 +215,8 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
           window.clearTimeout(silenceCommitTimerRef.current);
         }
 
-        // Trigger 'silence_detected' state callback immediately after phrase completion or brief silence
-        const commitDelayMs = finalChunk.trim() ? 320 : 950;
+        // Ultra-fast response commit: 240ms after final chunk or 650ms after interim speech
+        const commitDelayMs = finalChunk.trim() ? 240 : 650;
         if (combinedPreview.length >= 2) {
           silenceCommitTimerRef.current = window.setTimeout(() => {
             const toSend = (pendingTranscriptRef.current || combinedPreview).trim();
@@ -240,8 +242,6 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
         }
       };
 
-      // Precise onend handler: transitions immediately to 'silence_detected' if speech was captured,
-      // or seamlessly restarts continuous listening without requiring any user interaction.
       recognition.onend = () => {
         if (silenceCommitTimerRef.current) {
           window.clearTimeout(silenceCommitTimerRef.current);
@@ -250,26 +250,24 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
         const buffered = pendingTranscriptRef.current.trim();
         if (
           buffered &&
-          detectorStateRef.current !== 'silence_detected' &&
-          detectorStateRef.current !== 'responding_bot'
+          detectorStateRef.current !== 'silence_detected'
         ) {
+          stopBotAudio();
           transitionDetectorState('silence_detected');
           return;
         }
         if (
           continuousActiveRef.current &&
-          detectorStateRef.current !== 'silence_detected' &&
-          detectorStateRef.current !== 'responding_bot'
+          detectorStateRef.current !== 'silence_detected'
         ) {
           window.setTimeout(() => {
             if (
               continuousActiveRef.current &&
-              detectorStateRef.current !== 'silence_detected' &&
-              detectorStateRef.current !== 'responding_bot'
+              detectorStateRef.current !== 'silence_detected'
             ) {
               startWebSpeechRecognition();
             }
-          }, 70);
+          }, 50);
         }
       };
 
@@ -280,8 +278,9 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
     }
   }, [onNotify, stopBotAudio, transitionDetectorState]);
 
-  // Low-latency Streaming Audio Pipeline + Client Silence Detector:
+  // Low-latency Streaming Audio Pipeline + Client Silence Detector + Full-Duplex Barge-In:
   // Streams real-time PCM16 chunks to the server (/voice-stream) while the user speaks,
+  // immediately halts bot playback if the caller interrupts (Barge-In),
   // and triggers the state-based 'silence_detected' callback the instant silence is detected.
   const startLowLatencyAudioStreamPipeline = useCallback(async () => {
     if (!continuousActiveRef.current) return;
@@ -307,8 +306,7 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
       processor.onaudioprocess = (e) => {
         if (
           !continuousActiveRef.current ||
-          detectorStateRef.current === 'silence_detected' ||
-          detectorStateRef.current === 'responding_bot'
+          detectorStateRef.current === 'silence_detected'
         ) {
           return;
         }
@@ -320,7 +318,12 @@ export const LiveVoiceChatSimulator: React.FC<LiveVoiceChatSimulatorProps> = ({
         const rms = Math.sqrt(sumSq / input.length);
         const now = Date.now();
 
-        if (rms > 0.016) {
+        // Full-duplex Barge-In threshold (slightly higher while bot is speaking to ignore echo, sensitive when listening)
+        const threshold = detectorStateRef.current === 'responding_bot' ? 0.032 : 0.016;
+        if (rms > threshold) {
+          if (detectorStateRef.current === 'responding_bot' || currentAudioRef.current) {
+            stopBotAudio();
+          }
           if (!speechDetectedInTurnRef.current) {
             speechDetectedInTurnRef.current = true;
             transitionDetectorState('speaking_user');

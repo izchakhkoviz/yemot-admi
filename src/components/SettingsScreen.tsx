@@ -16,13 +16,21 @@ import {
   UserCheck,
   Mail,
   Image as ImageIcon,
+  Music,
+  Video,
+  FileText,
   Sliders,
   CheckCircle2,
+  Lock,
+  ShieldAlert,
+  Ban,
+  Mic,
 } from 'lucide-react';
 import {
   AccessMode,
   DAY_NAMES_HE,
   DEFAULT_ROLE_PARAMS,
+  LockableSettingKey,
   RoleType,
   STYLE_LABELS,
   StyleType,
@@ -30,6 +38,8 @@ import {
   TenantOptions,
   TenantStatus,
   TopicsMode,
+  VoiceExpressivenessLevel,
+  VoiceProviderPreference,
 } from '../types';
 import { previewTts, updateConfig } from '../api';
 import { SecretsCard } from './SecretsCard';
@@ -63,6 +73,10 @@ const ROLE_DESCRIPTIONS: Record<RoleType, { desc: string; icon: React.ReactNode 
   free_chat: {
     desc: 'בן שיח חכם, מרתק ובעל אישיות ייחודית לשיחה פתוחה, ייעוץ, סיפורים או לימוד עם סינון תכנים מותאם.',
     icon: <Sparkles className="w-5 h-5" />,
+  },
+  voice_collector: {
+    desc: 'מאפשר למאזין להשאיר הקלטה אחת בלבד, מתמלל ושומר אוטומטית להפקת עלון, כתבה או מסמך (PDF/Word) למייל ולתזמון קבוע.',
+    icon: <Mic className="w-5 h-5" />,
   },
 };
 
@@ -100,53 +114,96 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   const rp = form.roleParams || DEFAULT_ROLE_PARAMS;
 
+  const gov = status.governance;
+  const isLocked = (key: LockableSettingKey): boolean => {
+    if (!gov) return false;
+    if (key === 'role' && gov.roleMode === 'locked') return true;
+    return Array.isArray(gov.lockedFields) && gov.lockedFields.includes(key);
+  };
+
+  const renderLockedBadge = (key: LockableSettingKey) =>
+    isLocked(key) ? (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-rose-200 text-[11px] font-bold">
+        <Lock className="w-3 h-3" />
+        <span>נעול ע״י מנהל ראשי</span>
+      </span>
+    ) : null;
+
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
       const targetExt = form.yemotChatExt || activeExt || '1';
       const payload: Partial<TenantConfig> = {
-        enabled: form.enabled,
-        role: form.role,
-        businessName: form.businessName,
-        businessInfo: form.businessInfo,
-        customInstructions: form.customInstructions,
-        roleParams: form.roleParams || DEFAULT_ROLE_PARAMS,
-        greeting: form.greeting,
-        goodbye: form.goodbye,
-        consentMessage: form.consentMessage,
-        style: form.style,
-        topicsMode: form.topicsMode,
-        topics: form.topics,
-        offTopicReply: form.offTopicReply,
-        deniedMessage: form.deniedMessage,
-        closedMessage: form.closedMessage,
-        useNikud: form.useNikud,
-        maxMinutes: Math.min(Math.max(Number(form.maxMinutes) || 10, 1), 15),
-        access: {
-          mode: form.access.mode,
-          numbers: form.access.numbers,
-        },
-        schedule: {
-          enabled: form.schedule.enabled,
-          tz: form.schedule.tz || 'Asia/Jerusalem',
-          days: form.schedule.days,
-        },
-        tools: {
-          email: form.tools.email,
-          images: form.tools.images,
-        },
-        voice: {
-          name: form.voice.name,
-          speakingRate: Math.min(Math.max(Number(form.voice.speakingRate) || 1.0, 0.7), 1.3),
-        },
         yemotChatExt: targetExt,
         yemotAdminExt: form.yemotAdminExt || '',
         autoSyncYemot: form.autoSyncYemot !== false,
-        handsFreeMode: form.handsFreeMode !== false,
-        handsFreeAutoStopSec: form.handsFreeAutoStopSec || 4,
-        notificationEmail: (form.notificationEmail || '').trim(),
       };
+      if (!isLocked('enabled')) payload.enabled = form.enabled;
+      if (!isLocked('role')) payload.role = form.role;
+      if (!isLocked('businessInfo')) {
+        payload.businessName = form.businessName;
+        payload.businessInfo = form.businessInfo;
+        payload.customInstructions = form.customInstructions;
+      }
+      if (!isLocked('roleParams')) {
+        payload.roleParams = form.roleParams || DEFAULT_ROLE_PARAMS;
+      }
+      if (!isLocked('messages')) {
+        payload.greeting = form.greeting;
+        payload.goodbye = form.goodbye;
+        payload.consentMessage = form.consentMessage;
+      }
+      if (!isLocked('style')) payload.style = form.style;
+      if (!isLocked('topics')) {
+        payload.topicsMode = form.topicsMode;
+        payload.topics = form.topics;
+        payload.offTopicReply = form.offTopicReply;
+      }
+      if (!isLocked('voice')) {
+        payload.useNikud = form.useNikud;
+        payload.voice = {
+          name: form.voice.name,
+          speakingRate: Math.min(Math.max(Number(form.voice.speakingRate) || 1.0, 0.7), 1.3),
+          provider: form.voice.provider || 'auto',
+          expressiveness: form.voice.expressiveness || 'natural',
+        };
+      }
+      if (!isLocked('maxMinutes')) {
+        payload.maxMinutes = Math.min(Math.max(Number(form.maxMinutes) || 10, 1), 15);
+      }
+      if (!isLocked('access')) {
+        payload.deniedMessage = form.deniedMessage;
+        payload.access = {
+          mode: form.access.mode,
+          numbers: form.access.numbers,
+        };
+      }
+      if (!isLocked('schedule')) {
+        payload.closedMessage = form.closedMessage;
+        payload.schedule = {
+          enabled: form.schedule.enabled,
+          tz: form.schedule.tz || 'Asia/Jerusalem',
+          days: form.schedule.days,
+        };
+      }
+      if (!isLocked('tools')) {
+        payload.tools = {
+          email: form.tools.email,
+          images: form.tools.images,
+          songs: form.tools.songs !== false,
+          videos: form.tools.videos !== false,
+          documents: form.tools.documents !== false,
+        };
+      }
+      if (!isLocked('handsFree')) {
+        payload.handsFreeMode = form.handsFreeMode !== false;
+        payload.handsFreeAutoStopSec = form.handsFreeAutoStopSec || 2;
+        payload.instantBargeIn = form.instantBargeIn !== false;
+      }
+      if (!isLocked('ownerPhones')) {
+        payload.notificationEmail = (form.notificationEmail || '').trim();
+      }
 
       const saved = await updateConfig(tenantId, token, payload, targetExt);
       onConfigUpdate(saved);
@@ -172,7 +229,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     try {
       const textToSpeak =
         previewText.trim() || form.greeting.trim() || 'שלום, כך אני נשמע בשיחת הטלפון.';
-      const res = await previewTts(tenantId, token, form.voice.name, textToSpeak);
+      const res = await previewTts(tenantId, token, form.voice.name, textToSpeak, {
+        speakingRate: form.voice.speakingRate,
+        provider: form.voice.provider || 'auto',
+        expressiveness: form.voice.expressiveness || 'natural',
+        useNikud: form.useNikud,
+      });
       if (!res.base64) {
         throw new Error('לא התקבל קובץ שמע מהשרת.');
       }
@@ -372,16 +434,20 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <div className="p-6 space-y-6">
               {/* Top Controls: Service Enabled + Max Call Duration */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl glass-subcard flex items-center justify-between">
+                <div className="p-4 rounded-2xl glass-subcard flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-sm font-bold text-white">מענה אוטומטי פעיל ב{extLabel}</div>
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-white">
+                      <span>מענה אוטומטי פעיל ב{extLabel}</span>
+                      {renderLockedBadge('enabled')}
+                    </div>
                     <div className="text-xs text-slate-400 mt-0.5">
                       כשכבוי, המתקשרים לשלוחה זו ישמעו את הודעת הסגירה שהגדרת
                     </div>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
+                  <label className={`relative inline-flex items-center ${isLocked('enabled') ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
                     <input
                       type="checkbox"
+                      disabled={isLocked('enabled')}
                       checked={form.enabled}
                       onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
                       className="sr-only peer"
@@ -394,9 +460,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="cfg-max-minutes"
-                      className="text-sm font-bold text-white"
+                      className="flex flex-wrap items-center gap-2 text-sm font-bold text-white"
                     >
-                      הגבלת אורך שיחה מקסימלי
+                      <span>הגבלת אורך שיחה מקסימלי</span>
+                      {renderLockedBadge('maxMinutes')}
                     </label>
                     <span className="text-sm font-bold text-cyan-400 font-mono tabular-nums">
                       עד {form.maxMinutes} דקות
@@ -405,6 +472,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <input
                     id="cfg-max-minutes"
                     type="range"
+                    disabled={isLocked('maxMinutes')}
                     min={1}
                     max={15}
                     step={1}
@@ -412,7 +480,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     onChange={(e) =>
                       setForm({ ...form, maxMinutes: Number(e.target.value) })
                     }
-                    className="w-full accent-cyan-400 cursor-pointer"
+                    className="w-full accent-cyan-400 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   />
                   <div className="flex justify-between text-xs text-slate-400 font-mono tabular-nums mt-1">
                     <span>דקה אחת</span>
@@ -423,10 +491,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
               {/* Role Selection Visual Cards */}
               <div>
-                <label className="block text-sm font-bold text-white mb-2.5">
-                  1. בחר את סוג הצ&apos;אט והתפקיד של הנציג ב{extLabel}:
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <label className="block text-sm font-bold text-white">
+                    1. בחר את סוג הצ&apos;אט והתפקיד של הנציג ב{extLabel}:
+                  </label>
+                  {renderLockedBadge('role')}
+                </div>
+                <fieldset disabled={isLocked('role')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 disabled:opacity-65">
                   {options.presets.map((p) => {
                     const selected = form.role === p.id;
                     const meta = ROLE_DESCRIPTIONS[p.id];
@@ -435,7 +506,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         key={p.id}
                         type="button"
                         onClick={() => setForm({ ...form, role: p.id })}
-                        className={`text-right p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                        className={`text-right p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                          isLocked('role') ? 'cursor-not-allowed' : 'cursor-pointer'
+                        } ${
                           selected
                             ? 'bg-blue-500/20 border-cyan-400 ring-1 ring-cyan-400/50 shadow-lg shadow-blue-950/50'
                             : 'glass-subcard hover:border-white/20'
@@ -466,12 +539,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       </button>
                     );
                   })}
-                </div>
+                </fieldset>
               </div>
 
               {/* DYNAMIC ROLE-SPECIFIC PARAMETERS & RHETORIC PANEL */}
               <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-l from-blue-950/60 via-slate-900/90 to-indigo-950/60 border border-cyan-500/30 space-y-5">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
                   <div className="flex items-center gap-2.5">
                     <Sliders className="w-5 h-5 text-cyan-400" />
                     <div>
@@ -480,14 +553,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         {form.role === 'sales' && 'הגדרות ייעודיות ורטוריקת שכנוע לנציג מכירות'}
                         {form.role === 'customer_service' && 'הגדרות ייעודיות, נהלים ורמת אמפתיה לנציג שירות לקוחות'}
                         {form.role === 'free_chat' && 'הגדרות אישיות, תחומי שיחה וסינון תכנים לשיחה חופשית'}
+                        {form.role === 'voice_collector' && 'הגדרות קליטת הקלטות והפקת עלונים, כתבות ומסמכים'}
                       </h3>
                       <p className="text-xs text-slate-300">
                         הגדרות אלו זמינות לעריכה מלאה גם באתר וגם בשלוחת הניהול הטלפונית (מקש 3 בתפריט הניהול)
                       </p>
                     </div>
                   </div>
+                  {renderLockedBadge('roleParams')}
                 </div>
 
+                <fieldset disabled={isLocked('roleParams')} className="space-y-4 disabled:opacity-65">
                 {/* A. RECEPTIONIST ROLE PARAMS */}
                 {form.role === 'receptionist' && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1138,14 +1214,250 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
                 )}
 
+                {/* E. VOICE COLLECTOR ROLE PARAMS */}
+                {form.role === 'voice_collector' && (
+                  <div className="space-y-4">
+                    <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-xs text-amber-100 leading-relaxed">
+                      בתפקיד זה המתקשר שומע את הודעת הפתיחה, משאיר <strong>הקלטה קולית אחת בלבד</strong>, והמערכת מתמללת ושומרת אותה תחת הלשונית <strong>״הקלטות והפקת מסמכים״</strong>. משם (וכן משלוחת הניהול הטלפונית) תוכל לערוך, למחוק ולהפיק עלון / כתבה / מסמך בקובץ PDF או Word להורדה או למשלוח אוטומטי ומתוזמן במייל.
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                          מה יקרה מיד לאחר סיום ההקלטה ומשפט הסיום?
+                        </label>
+                        <select
+                          value={rp.voice_collector?.afterRecordAction || 'hangup'}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              roleParams: {
+                                ...rp,
+                                voice_collector: {
+                                  ...rp.voice_collector,
+                                  afterRecordAction: e.target.value as 'hangup' | 'goto_ext',
+                                },
+                              },
+                            })
+                          }
+                          className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl cursor-pointer"
+                        >
+                          <option value="hangup" className="bg-slate-900 text-white">
+                            נתק את השיחה בסיום
+                          </option>
+                          <option value="goto_ext" className="bg-slate-900 text-white">
+                            החזר לתפריט הקודם / העבר לשלוחה אחרת
+                          </option>
+                        </select>
+                      </div>
+
+                      {rp.voice_collector?.afterRecordAction === 'goto_ext' && (
+                        <div>
+                          <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                            יעד החזרה (/ לתפריט ראשי, .. לשלוחה קודמת, או מספר שלוחה)
+                          </label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            value={rp.voice_collector?.returnToExt ?? '/'}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                roleParams: {
+                                  ...rp,
+                                  voice_collector: {
+                                    ...rp.voice_collector,
+                                    returnToExt: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            placeholder="/ או .. או 1"
+                            className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl font-mono text-left"
+                          />
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                          אורך הקלטה מקסימלי למאזין (בשניות)
+                        </label>
+                        <input
+                          type="number"
+                          min={15}
+                          max={600}
+                          value={rp.voice_collector?.recordMaxSec ?? 180}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              roleParams: {
+                                ...rp,
+                                voice_collector: {
+                                  ...rp.voice_collector,
+                                  recordMaxSec: Math.min(
+                                    600,
+                                    Math.max(15, Number(e.target.value) || 180)
+                                  ),
+                                },
+                              },
+                            })
+                          }
+                          className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl font-mono"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                            סוג המסמך ברירת מחדל
+                          </label>
+                          <select
+                            value={rp.voice_collector?.documentType || 'newsletter'}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                roleParams: {
+                                  ...rp,
+                                  voice_collector: {
+                                    ...rp.voice_collector,
+                                    documentType: e.target.value as
+                                      | 'newsletter'
+                                      | 'article'
+                                      | 'document',
+                                  },
+                                },
+                              })
+                            }
+                            className="w-full px-3 py-2.5 text-sm glass-input rounded-xl cursor-pointer"
+                          >
+                            <option value="newsletter" className="bg-slate-900 text-white">
+                              עלון
+                            </option>
+                            <option value="article" className="bg-slate-900 text-white">
+                              כתבה
+                            </option>
+                            <option value="document" className="bg-slate-900 text-white">
+                              מסמך
+                            </option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                            פורמט הקובץ
+                          </label>
+                          <select
+                            value={rp.voice_collector?.outputFormat || 'pdf'}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                roleParams: {
+                                  ...rp,
+                                  voice_collector: {
+                                    ...rp.voice_collector,
+                                    outputFormat: e.target.value as 'pdf' | 'word',
+                                  },
+                                },
+                              })
+                            }
+                            className="w-full px-3 py-2.5 text-sm glass-input rounded-xl cursor-pointer"
+                          >
+                            <option value="pdf" className="bg-slate-900 text-white">
+                              PDF
+                            </option>
+                            <option value="word" className="bg-slate-900 text-white">
+                              Word (.docx)
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                          כותרת קבועה לעלון / מסמך
+                        </label>
+                        <input
+                          type="text"
+                          value={rp.voice_collector?.documentTitlePrefix ?? ''}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              roleParams: {
+                                ...rp,
+                                voice_collector: {
+                                  ...rp.voice_collector,
+                                  documentTitlePrefix: e.target.value,
+                                },
+                              },
+                            })
+                          }
+                          placeholder="עלון ועדכוני המערכת"
+                          className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                          סגנון הכתיבה והעריכה
+                        </label>
+                        <input
+                          type="text"
+                          value={rp.voice_collector?.writingStyle ?? ''}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              roleParams: {
+                                ...rp,
+                                voice_collector: {
+                                  ...rp.voice_collector,
+                                  writingStyle: e.target.value,
+                                },
+                              },
+                            })
+                          }
+                          placeholder="עלוני, מרתק, ברור ומכבד בעברית תקנית"
+                          className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+                        הוראות עריכה קבועות להפקת העלון / הכתבה / המסמך
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={rp.voice_collector?.writingInstructions ?? ''}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            roleParams: {
+                              ...rp,
+                              voice_collector: {
+                                ...rp.voice_collector,
+                                writingInstructions: e.target.value,
+                              },
+                            },
+                          })
+                        }
+                        placeholder="אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות..."
+                        className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                </fieldset>
+
                 {/* Owner / Receptionist / Customer Service Notification Email Field */}
-                <div className="pt-4 border-t border-white/10">
+                <fieldset disabled={isLocked('ownerPhones')} className="pt-4 border-t border-white/10 disabled:opacity-65">
                   <label
                     htmlFor="cfg-role-notification-email"
-                    className="flex items-center gap-2 text-xs font-extrabold text-amber-300 mb-1.5"
+                    className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-amber-300 mb-1.5"
                   >
                     <Mail className="w-4 h-4 text-amber-400" />
-                    כתובת מייל לקבלת פניות, הודעות מזכירות וסיכומי שיחות מהבוט (מזכיר / שירות לקוחות / מכירות)
+                    <span>כתובת מייל לקבלת פניות, הודעות מזכירות וסיכומי שיחות מהבוט (מזכיר / שירות לקוחות / מכירות)</span>
+                    {renderLockedBadge('ownerPhones')}
                   </label>
                   <p className="text-xs text-slate-300 mb-2">
                     כאשר מתקשר משאיר הודעה למנהל, פותח פניית שירות לקוחות או מבקש שיחזרו אליו — הבוט ישלח אוטומטית דיווח מפורט עם שם המתקשר, מספרו ותוכן הפנייה לכתובת מייל זו:
@@ -1159,15 +1471,18 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     placeholder="office@example.com"
                     className="w-full px-4 py-2.5 text-sm glass-input rounded-xl font-mono text-left"
                   />
-                </div>
+                </fieldset>
               </div>
 
               {/* Style Selection Cards */}
               <div>
-                <label className="block text-sm font-bold text-white mb-2.5">
-                  2. סגנון הדיבור הכללי והאווירה בשיחה:
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <label className="block text-sm font-bold text-white">
+                    2. סגנון הדיבור הכללי והאווירה בשיחה:
+                  </label>
+                  {renderLockedBadge('style')}
+                </div>
+                <fieldset disabled={isLocked('style')} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 disabled:opacity-65">
                   {options.styles.map((s) => {
                     const selected = form.style === s;
                     const info = STYLE_LABELS[s];
@@ -1176,7 +1491,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         key={s}
                         type="button"
                         onClick={() => setForm({ ...form, style: s as StyleType })}
-                        className={`text-right p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                        className={`text-right p-3.5 rounded-2xl border transition-all ${
+                          isLocked('style') ? 'cursor-not-allowed' : 'cursor-pointer'
+                        } ${
                           selected
                             ? 'bg-blue-500/20 border-cyan-400 ring-1 ring-cyan-400/50'
                             : 'glass-subcard hover:border-white/20'
@@ -1196,65 +1513,71 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       </button>
                     );
                   })}
+                </fieldset>
+              </div>
+
+              <fieldset disabled={isLocked('businessInfo')} className="space-y-5 disabled:opacity-65">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-400">פרטי העסק והנחיות הנציג</span>
+                  {renderLockedBadge('businessInfo')}
                 </div>
-              </div>
+                {/* Business Name */}
+                <div>
+                  <label
+                    htmlFor="cfg-business-name"
+                    className="block text-sm font-bold text-slate-200 mb-1.5"
+                  >
+                    שם העסק, המוסד או השלוחה
+                  </label>
+                  <input
+                    id="cfg-business-name"
+                    type="text"
+                    value={form.businessName}
+                    onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                    placeholder="לדוגמה: מוקד שירות ותמיכה / לשכת הרב / מחלקת מכירות..."
+                    className="w-full px-4 py-3 text-sm glass-input rounded-xl"
+                  />
+                </div>
 
-              {/* Business Name */}
-              <div>
-                <label
-                  htmlFor="cfg-business-name"
-                  className="block text-sm font-bold text-slate-200 mb-1.5"
-                >
-                  שם העסק, המוסד או השלוחה
-                </label>
-                <input
-                  id="cfg-business-name"
-                  type="text"
-                  value={form.businessName}
-                  onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-                  placeholder="לדוגמה: מוקד שירות ותמיכה / לשכת הרב / מחלקת מכירות..."
-                  className="w-full px-4 py-3 text-sm glass-input rounded-xl"
-                />
-              </div>
+                {/* Business Info */}
+                <div>
+                  <label
+                    htmlFor="cfg-business-info"
+                    className="block text-sm font-bold text-slate-200 mb-1"
+                  >
+                    מאגר מידע כללי על העסק והשירותים (עליו הנציג יסתמך בתשובותיו)
+                  </label>
+                  <p className="text-xs text-slate-400 mb-2">
+                    כתוב כאן באופן חופשי את כל הפרטים שחשוב שהנציג בשלוחה זו ידע: שעות פעילות, כתובת, מחירים, תשובות לשאלות נפוצות ונהלים.
+                  </p>
+                  <textarea
+                    id="cfg-business-info"
+                    rows={4}
+                    value={form.businessInfo}
+                    onChange={(e) => setForm({ ...form, businessInfo: e.target.value })}
+                    placeholder="לדוגמה: אנחנו נמצאים ברחוב הרצל 15 בני ברק. שעות מענה: א'-ה' 09:00-19:00. משלוח עד הבית עולה 35 ש״ח או חינם בהזמנה מעל 250 ש״ח..."
+                    className="w-full px-4 py-3 text-sm glass-input rounded-xl leading-relaxed"
+                  />
+                </div>
 
-              {/* Business Info */}
-              <div>
-                <label
-                  htmlFor="cfg-business-info"
-                  className="block text-sm font-bold text-slate-200 mb-1"
-                >
-                  מאגר מידע כללי על העסק והשירותים (עליו הנציג יסתמך בתשובותיו)
-                </label>
-                <p className="text-xs text-slate-400 mb-2">
-                  כתוב כאן באופן חופשי את כל הפרטים שחשוב שהנציג בשלוחה זו ידע: שעות פעילות, כתובת, מחירים, תשובות לשאלות נפוצות ונהלים.
-                </p>
-                <textarea
-                  id="cfg-business-info"
-                  rows={4}
-                  value={form.businessInfo}
-                  onChange={(e) => setForm({ ...form, businessInfo: e.target.value })}
-                  placeholder="לדוגמה: אנחנו נמצאים ברחוב הרצל 15 בני ברק. שעות מענה: א'-ה' 09:00-19:00. משלוח עד הבית עולה 35 ש״ח או חינם בהזמנה מעל 250 ש״ח..."
-                  className="w-full px-4 py-3 text-sm glass-input rounded-xl leading-relaxed"
-                />
-              </div>
-
-              {/* Custom Instructions */}
-              <div>
-                <label
-                  htmlFor="cfg-custom-instructions"
-                  className="block text-sm font-bold text-slate-200 mb-1"
-                >
-                  הנחיות התנהגות נוספות לנציג בשלוחה זו
-                </label>
-                <textarea
-                  id="cfg-custom-instructions"
-                  rows={3}
-                  value={form.customInstructions}
-                  onChange={(e) => setForm({ ...form, customInstructions: e.target.value })}
-                  placeholder="לדוגמה: אם המתקשר מבקש הצעת מחיר מפורטת, שאל לשמו וכתובת המייל שלו ושלח לו סיכום מסודר."
-                  className="w-full px-4 py-3 text-sm glass-input rounded-xl leading-relaxed"
-                />
-              </div>
+                {/* Custom Instructions */}
+                <div>
+                  <label
+                    htmlFor="cfg-custom-instructions"
+                    className="block text-sm font-bold text-slate-200 mb-1"
+                  >
+                    הנחיות התנהגות נוספות לנציג בשלוחה זו
+                  </label>
+                  <textarea
+                    id="cfg-custom-instructions"
+                    rows={3}
+                    value={form.customInstructions}
+                    onChange={(e) => setForm({ ...form, customInstructions: e.target.value })}
+                    placeholder="לדוגמה: אם המתקשר מבקש הצעת מחיר מפורטת, שאל לשמו וכתובת המייל שלו ושלח לו סיכום מסודר."
+                    className="w-full px-4 py-3 text-sm glass-input rounded-xl leading-relaxed"
+                  />
+                </div>
+              </fieldset>
             </div>
           </section>
         )}
@@ -1268,8 +1591,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   <Volume2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white">
-                    אולפן קולות קבועים והאזנה מוקדמת ({extLabel})
+                  <h2 className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
+                    <span>אולפן קולות קבועים והאזנה מוקדמת ({extLabel})</span>
+                    {renderLockedBadge('voice')}
                   </h2>
                   <p className="text-xs text-slate-400">
                     הקול שתבחר נשמר באופן קבוע לשלוחה זו ויישאר יציב וזהה ב-100% בכל השיחות הבאות
@@ -1283,14 +1607,69 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </div>
 
             <div className="p-6 space-y-6">
+              {/* Active Vault Engines Acceleration Banner */}
+              {(status.vaultCapabilities || options.vaultCapabilities) && (
+                <div className="p-4 rounded-2xl bg-gradient-to-l from-amber-500/15 via-slate-900/90 to-emerald-500/15 border border-amber-400/35 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-amber-300">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <span>
+                        האצת כספת מפתחות API פעילה במערכת (
+                        {(status.vaultCapabilities || options.vaultCapabilities)?.totalVoicesAvailable ||
+                          options.voices.length}{' '}
+                        קולות אנושיים זמינים)
+                      </span>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
+                      {(status.vaultCapabilities || options.vaultCapabilities)?.activeKeyCount || 0}{' '}
+                      מנועי כספת מחוברים
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+                    <div className="p-2.5 rounded-xl bg-black/35 border border-white/10">
+                      <span className="text-amber-300 font-bold block mb-0.5">מנועי קול פעילים:</span>
+                      <span className="text-slate-200">
+                        {(
+                          (status.vaultCapabilities || options.vaultCapabilities)?.activeTtsEngines ||
+                          []
+                        ).join(' • ')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-black/35 border border-white/10">
+                      <span className="text-emerald-300 font-bold block mb-0.5">
+                        מנועי זיהוי דיבור מהירים (מירוץ מקבילי):
+                      </span>
+                      <span className="text-slate-200">
+                        {(
+                          (status.vaultCapabilities || options.vaultCapabilities)?.activeSttEngines ||
+                          []
+                        ).join(' • ')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-black/35 border border-white/10">
+                      <span className="text-cyan-300 font-bold block mb-0.5">
+                        מנועי שיחה רציפה:
+                      </span>
+                      <span className="text-slate-200">
+                        {(
+                          (status.vaultCapabilities || options.vaultCapabilities)
+                            ?.activeChatEngines || []
+                        ).join(' • ')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <fieldset disabled={isLocked('voice')} className="space-y-6 disabled:opacity-65">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Voice Select Dropdown */}
+                {/* Voice Select Dropdown Grouped by Category (59 Voices) */}
                 <div>
                   <label
                     htmlFor="cfg-voice-name"
                     className="block text-sm font-bold text-slate-200 mb-1.5"
                   >
-                    דגם הקול הקבוע לשלוחה זו
+                    דגם הקול הקבוע לשלוחה זו ({options.voices.length} קולות אנושיים)
                   </label>
                   <select
                     id="cfg-voice-name"
@@ -1303,11 +1682,67 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     }
                     className="w-full px-3.5 py-3 text-sm glass-input rounded-xl font-medium cursor-pointer"
                   >
-                    {options.voices.map((v) => (
-                      <option key={v.name} value={v.name} className="bg-slate-900 text-white">
-                        {v.label} ({v.name.replace('he-IL-', '')})
-                      </option>
-                    ))}
+                    {[
+                      {
+                        cat: 'elevenlabs_male',
+                        title: '⭐ קולות פרימיום אנושיים — ElevenLabs Human V3 (גברים)',
+                      },
+                      {
+                        cat: 'elevenlabs_female',
+                        title: '⭐ קולות פרימיום אנושיים — ElevenLabs Human V3 (נשים)',
+                      },
+                      {
+                        cat: 'studio_male_a',
+                        title: '🎙️ גוגל סטודיו Chirp3-HD — גברים (סמכותיים ועסקיים)',
+                      },
+                      {
+                        cat: 'studio_male_b',
+                        title: '🎙️ גוגל סטודיו Chirp3-HD — גברים (שיחתיים ולבביים)',
+                      },
+                      {
+                        cat: 'studio_female_a',
+                        title: '🎙️ גוגל סטודיו Chirp3-HD — נשים (מקצועיות וייצוגיות)',
+                      },
+                      {
+                        cat: 'studio_female_b',
+                        title: '🎙️ גוגל סטודיו Chirp3-HD — נשים (דינמיות ונעימות)',
+                      },
+                      {
+                        cat: 'openai_azure',
+                        title: '🌐 קולות OpenAI Realtime HD & Microsoft Azure HD',
+                      },
+                    ].map((group) => {
+                      const groupVoices = options.voices.filter((v) => v.category === group.cat);
+                      if (groupVoices.length === 0) return null;
+                      return (
+                        <optgroup
+                          key={group.cat}
+                          label={group.title}
+                          className="bg-slate-950 text-amber-300 font-bold"
+                        >
+                          {groupVoices.map((v) => (
+                            <option
+                              key={v.name}
+                              value={v.name}
+                              className="bg-slate-900 text-white font-normal"
+                            >
+                              {v.label}
+                            </option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
+                    {options.voices.filter((v) => !v.category).length > 0 && (
+                      <optgroup label="קולות נוספים" className="bg-slate-950 text-amber-300">
+                        {options.voices
+                          .filter((v) => !v.category)
+                          .map((v) => (
+                            <option key={v.name} value={v.name} className="bg-slate-900 text-white">
+                              {v.label}
+                            </option>
+                          ))}
+                      </optgroup>
+                    )}
                   </select>
                 </div>
 
@@ -1368,6 +1803,102 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </label>
                 </div>
               </div>
+
+              {/* Vault-Unlocked Voice Engine & Expressiveness Controls */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-2xl glass-subcard space-y-2 border border-amber-400/25">
+                  <label
+                    htmlFor="cfg-voice-provider"
+                    className="block text-xs font-extrabold text-amber-300"
+                  >
+                    מנוע הפקת קול מועדף (בהתאם למפתחות הכספת)
+                  </label>
+                  <select
+                    id="cfg-voice-provider"
+                    value={form.voice.provider || 'auto'}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        voice: {
+                          ...form.voice,
+                          provider: e.target.value as VoiceProviderPreference,
+                        },
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 text-xs font-bold glass-input rounded-xl cursor-pointer"
+                  >
+                    <option value="auto" className="bg-slate-900 text-white">
+                      אוטומטי חכם (מומלץ — ElevenLabs V3 כשאקטיבי בכספת + גיבוי רב-שכבתי)
+                    </option>
+                    <option value="elevenlabs" className="bg-slate-900 text-white">
+                      ElevenLabs Human V3 בלבד (אינטונציה אנושית ישראלית חיה)
+                    </option>
+                    <option value="google" className="bg-slate-900 text-white">
+                      Google AI Studio / Cloud Chirp3-HD
+                    </option>
+                    <option value="openai" className="bg-slate-900 text-white">
+                      OpenAI Realtime Audio HD (Onyx / Nova / Shimmer)
+                    </option>
+                    <option value="azure" className="bg-slate-900 text-white">
+                      Microsoft Azure Neural HD (אברי / הילה)
+                    </option>
+                  </select>
+                  <p className="text-[11px] text-slate-400">
+                    במצב אוטומטי חכם, כל 59 הקולות מופקים אוטומטית באיכות האנושית הגבוהה ביותר לפי המפתחות הפעילים בכספת.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl glass-subcard space-y-2 border border-cyan-400/25">
+                  <label
+                    htmlFor="cfg-voice-expressiveness"
+                    className="block text-xs font-extrabold text-cyan-300"
+                  >
+                    רמת רגש, חום והבעה בקול (ניתן לשינוי גם בטלפון בתפריט 3 מקש 6)
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      {
+                        id: 'natural' as VoiceExpressivenessLevel,
+                        label: 'טבעי ומאוזן',
+                        desc: 'דיבור אנושי רגיל',
+                      },
+                      {
+                        id: 'expressive' as VoiceExpressivenessLevel,
+                        label: 'רגשי וחי',
+                        desc: 'אינטונציה חמה ועשירה',
+                      },
+                      {
+                        id: 'broadcast' as VoiceExpressivenessLevel,
+                        label: 'קרייני ורשמי',
+                        desc: 'יציב, חד וייצוגי',
+                      },
+                    ].map((exp) => {
+                      const active = (form.voice.expressiveness || 'natural') === exp.id;
+                      return (
+                        <button
+                          key={exp.id}
+                          type="button"
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              voice: { ...form.voice, expressiveness: exp.id },
+                            })
+                          }
+                          className={`p-2.5 rounded-xl border text-right cursor-pointer transition-all ${
+                            active
+                              ? 'bg-cyan-500/20 border-cyan-400 text-white'
+                              : 'bg-black/30 border-white/10 text-slate-300 hover:border-white/25'
+                          }`}
+                        >
+                          <div className="text-xs font-extrabold">{exp.label}</div>
+                          <div className="text-[10px] text-slate-400 mt-0.5">{exp.desc}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+              </fieldset>
 
               {/* Interactive Audio Preview Studio */}
               <div className="p-5 rounded-2xl bg-gradient-to-l from-indigo-950/70 via-slate-900/90 to-blue-950/70 border border-indigo-500/30 space-y-4">
@@ -1448,60 +1979,103 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </div>
 
             <div className="p-6 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div>
-                  <label
-                    htmlFor="cfg-greeting"
-                    className="block text-sm font-bold text-slate-200 mb-1.5"
-                  >
-                    משפט פתיחה בתחילת שיחה
-                  </label>
-                  <input
-                    id="cfg-greeting"
-                    type="text"
-                    value={form.greeting}
-                    onChange={(e) => setForm({ ...form, greeting: e.target.value })}
-                    placeholder="שלום, איך אפשר לעזור?"
-                    className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
-                  />
+              <fieldset disabled={isLocked('messages')} className="space-y-2 disabled:opacity-65">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-400">הודעות מערכת קבועות</span>
+                  {renderLockedBadge('messages')}
                 </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div>
+                    <label
+                      htmlFor="cfg-greeting"
+                      className="block text-sm font-bold text-slate-200 mb-1.5"
+                    >
+                      משפט פתיחה בתחילת שיחה
+                    </label>
+                    <input
+                      id="cfg-greeting"
+                      type="text"
+                      value={form.greeting}
+                      onChange={(e) => setForm({ ...form, greeting: e.target.value })}
+                      placeholder="שלום, איך אפשר לעזור?"
+                      className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
+                    />
+                  </div>
 
-                <div>
-                  <label
-                    htmlFor="cfg-goodbye"
-                    className="block text-sm font-bold text-slate-200 mb-1.5"
-                  >
-                    משפט פרידה בסיום שיחה
-                  </label>
-                  <input
-                    id="cfg-goodbye"
-                    type="text"
-                    value={form.goodbye}
-                    onChange={(e) => setForm({ ...form, goodbye: e.target.value })}
-                    placeholder="תודה רבה ולהתראות."
-                    className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
-                  />
+                  <div>
+                    <label
+                      htmlFor="cfg-goodbye"
+                      className="block text-sm font-bold text-slate-200 mb-1.5"
+                    >
+                      משפט פרידה בסיום שיחה
+                    </label>
+                    <input
+                      id="cfg-goodbye"
+                      type="text"
+                      value={form.goodbye}
+                      onChange={(e) => setForm({ ...form, goodbye: e.target.value })}
+                      placeholder="תודה רבה ולהתראות."
+                      className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="cfg-consent"
+                      className="block text-sm font-bold text-slate-200 mb-1.5"
+                    >
+                      הודעת גילוי נאות / הקלטה (אופציונלי)
+                    </label>
+                    <input
+                      id="cfg-consent"
+                      type="text"
+                      value={form.consentMessage}
+                      onChange={(e) => setForm({ ...form, consentMessage: e.target.value })}
+                      placeholder="מושמע מיד לפני משפט הפתיחה"
+                      className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
+                    />
+                  </div>
                 </div>
+              </fieldset>
 
-                <div>
-                  <label
-                    htmlFor="cfg-consent"
-                    className="block text-sm font-bold text-slate-200 mb-1.5"
-                  >
-                    הודעת גילוי נאות / הקלטה (אופציונלי)
-                  </label>
-                  <input
-                    id="cfg-consent"
-                    type="text"
-                    value={form.consentMessage}
-                    onChange={(e) => setForm({ ...form, consentMessage: e.target.value })}
-                    placeholder="מושמע מיד לפני משפט הפתיחה"
-                    className="w-full px-3.5 py-2.5 text-sm glass-input rounded-xl"
-                  />
+              {/* Global Super-Admin Mandatory Restrictions (Read-Only for local manager) */}
+              {status.globalPolicy &&
+                (status.globalPolicy.enforceStrictKosherFilter ||
+                  (status.globalPolicy.forcedBlockedTopics || []).length > 0) && (
+                  <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/35 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-200">
+                        <ShieldAlert className="w-4 h-4 text-rose-400" />
+                        <span>חסימות חובה גלובליות מהמנהל הראשי (לא ניתנות להסרה — ניתן רק להוסיף חסימות משלך למטה)</span>
+                      </span>
+                      {status.globalPolicy.enforceStrictKosherFilter && (
+                        <span className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-bold">
+                          סינון כשר ונקי פעיל כחובה
+                        </span>
+                      )}
+                    </div>
+                    {(status.globalPolicy.forcedBlockedTopics || []).length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {status.globalPolicy.forcedBlockedTopics.map((gTopic) => (
+                          <span
+                            key={gTopic}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-500/35 text-rose-200 text-xs font-bold"
+                          >
+                            <Ban className="w-3 h-3 text-rose-400" />
+                            <span>{gTopic}</span>
+                            <Lock className="w-3 h-3 text-rose-400/80" />
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              <fieldset disabled={isLocked('topics')} className="pt-5 border-t border-white/10 space-y-5 disabled:opacity-65">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-400">סינון והגבלת נושאי שיחה בשלוחה</span>
+                  {renderLockedBadge('topics')}
                 </div>
-              </div>
-
-              <div className="pt-5 border-t border-white/10 space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
                     <label
@@ -1595,7 +2169,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     </p>
                   )}
                 </div>
-              </div>
+              </fieldset>
             </div>
           </section>
         )}
@@ -1611,8 +2185,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-white">
-                      לוח זמנים ושעות פעילות שבועיות ({extLabel})
+                    <h2 className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
+                      <span>לוח זמנים ושעות פעילות שבועיות ({extLabel})</span>
+                      {renderLockedBadge('schedule')}
                     </h2>
                     <p className="text-xs text-slate-400">
                       הגדר באילו ימים ושעות המענה האוטומטי בשלוחה זו יהיה פתוח לשיחות
@@ -1620,9 +2195,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   </div>
                 </div>
 
-                <label className="inline-flex items-center gap-2.5 cursor-pointer glass-subcard px-3.5 py-2 rounded-xl">
+                <label className={`inline-flex items-center gap-2.5 glass-subcard px-3.5 py-2 rounded-xl ${isLocked('schedule') ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
                   <input
                     type="checkbox"
+                    disabled={isLocked('schedule')}
                     checked={form.schedule.enabled}
                     onChange={(e) =>
                       setForm({
@@ -1638,7 +2214,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 </label>
               </div>
 
-              <div className="p-6 space-y-6">
+              <fieldset disabled={isLocked('schedule')} className="p-6 space-y-6 disabled:opacity-65">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                   <div className="md:col-span-2">
                     <label
@@ -1731,26 +2307,29 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     </div>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             </section>
 
             {/* Access Control Card */}
             <section className="glass-card rounded-3xl overflow-hidden">
-              <div className="px-6 py-4 bg-white/[0.02] border-b border-white/10 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
-                  <Shield className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-white">
-                    בקרת גישה וסינון מתקשרים ({extLabel})
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    אפשר גישה לכולם, או הגבל את השלוחה למספרי טלפון מסוימים בלבד
-                  </p>
+              <div className="px-6 py-4 bg-white/[0.02] border-b border-white/10 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
+                    <Shield className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
+                      <span>בקרת גישה וסינון מתקשרים ({extLabel})</span>
+                      {renderLockedBadge('access')}
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      אפשר גישה לכולם, או הגבל את השלוחה למספרי טלפון מסוימים בלבד
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-6 space-y-5">
+              <fieldset disabled={isLocked('access')} className="p-6 space-y-5 disabled:opacity-65">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
                     <label
@@ -1846,7 +2425,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     <p className="text-xs text-slate-500 mt-2">אין מספרים ברשימה כרגע.</p>
                   )}
                 </div>
-              </div>
+              </fieldset>
             </section>
           </div>
         )}
@@ -1854,30 +2433,41 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* SECTION 5: Smart Tools */}
         {showSection('tools') && (
           <section className="glass-card rounded-3xl overflow-hidden">
-            <div className="px-6 py-4 bg-white/[0.02] border-b border-white/10 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center">
-                <Wrench className="w-5 h-5" />
+            <div className="px-6 py-4 bg-white/[0.02] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center">
+                  <Wrench className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
+                    <span>יכולות מיוחדות וכלים חכמים בשיחה ({extLabel})</span>
+                    {renderLockedBadge('tools')}
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    הפעל או כבה שליחת מייל, יצירת תמונות, יצירת שירים, יצירת סרטונים ויצירת קבצים (ניתנים להפעלה וכיבוי גם בשלוחת הניהול הטלפונית — מקש 8)
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-bold text-white">
-                  יכולות מיוחדות וכלים חכמים בשיחה ({extLabel})
-                </h2>
-                <p className="text-xs text-slate-400">
-                  אפשר לנציג לשלוח מיילים למתקשרים וליצור תמונות לפי דרישה
-                </p>
-              </div>
+              <span className="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
+                כשכלי כבוי — הבוט לא יציע אותו ולא ידע כלל על קיומו
+              </span>
             </div>
 
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* 1. Email Tool */}
               <label
-                className={`p-5 rounded-2xl border flex items-start gap-4 cursor-pointer transition-all ${
+                className={`p-5 rounded-2xl border flex items-start gap-3.5 transition-all ${
+                  isLocked('tools') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                } ${
                   form.tools.email
-                    ? 'bg-blue-500/15 border-cyan-400/60'
-                    : 'glass-subcard'
+                    ? 'bg-amber-500/10 border-amber-400/60 shadow-lg shadow-amber-950/30'
+                    : 'glass-subcard opacity-75 hover:opacity-100'
                 }`}
               >
-                <input
+              {/* 1. Email Tool Checkbox disabled support via parent or direct */}
+              <input
                   type="checkbox"
+                  disabled={isLocked('tools')}
                   checked={form.tools.email}
                   onChange={(e) =>
                     setForm({
@@ -1885,28 +2475,32 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       tools: { ...form.tools, email: e.target.checked },
                     })
                   }
-                  className="w-5 h-5 mt-0.5 accent-cyan-400 rounded cursor-pointer"
+                  className="w-5 h-5 mt-0.5 accent-amber-400 rounded cursor-pointer"
                 />
                 <div>
                   <div className="flex items-center gap-2 text-sm font-bold text-white">
-                    <Mail className="w-4 h-4 text-cyan-400" />
+                    <Mail className="w-4 h-4 text-amber-300" />
                     שליחת אימיילים תוך כדי שיחה
                   </div>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    מאפשר לנציג לבקש מהמתקשר להקליד את כתובת המייל במקשי הטלפון (EmailKeyboard) ולשלוח לו סיכום שיחה או מידע.
+                    מאפשר לנציג לבקש מהמתקשר להקליד כתובת מייל במקשי הטלפון (EmailKeyboard) ולשלוח לו סיכום שיחה, מענה או מידע.
                   </p>
                 </div>
               </label>
 
+              {/* 2. AI Images Tool */}
               <label
-                className={`p-5 rounded-2xl border flex items-start gap-4 cursor-pointer transition-all ${
+                className={`p-5 rounded-2xl border flex items-start gap-3.5 transition-all ${
+                  isLocked('tools') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                } ${
                   form.tools.images
-                    ? 'bg-blue-500/15 border-cyan-400/60'
-                    : 'glass-subcard'
+                    ? 'bg-amber-500/10 border-amber-400/60 shadow-lg shadow-amber-950/30'
+                    : 'glass-subcard opacity-75 hover:opacity-100'
                 }`}
               >
                 <input
                   type="checkbox"
+                  disabled={isLocked('tools')}
                   checked={form.tools.images}
                   onChange={(e) =>
                     setForm({
@@ -1914,26 +2508,193 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       tools: { ...form.tools, images: e.target.checked },
                     })
                   }
-                  className="w-5 h-5 mt-0.5 accent-cyan-400 rounded cursor-pointer"
+                  className="w-5 h-5 mt-0.5 accent-amber-400 rounded cursor-pointer"
                 />
                 <div>
                   <div className="flex items-center gap-2 text-sm font-bold text-white">
-                    <ImageIcon className="w-4 h-4 text-indigo-400" />
-                    יצירת תמונות בבינה מלאכותית ושליחתן במייל
+                    <ImageIcon className="w-4 h-4 text-amber-300" />
+                    יצירת תמונות בבינה מלאכותית
                   </div>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    מאפשר למתקשר לבקש תמונה לפי תיאור קולי, והנציג ייצור אותה וישלח אותה כקובץ מצורף למייל שלו.
+                    מאפשר למתקשר לבקש יצירת תמונה או איור לפי תיאור קולי, והנציג מפיק אותה ושולח ישירות למייל של המתקשר.
                   </p>
                 </div>
               </label>
 
-              <div className="md:col-span-2 p-5 rounded-2xl glass-subcard border border-amber-400/30 space-y-2">
+              {/* 3. AI Songs Tool */}
+              <label
+                className={`p-5 rounded-2xl border flex items-start gap-3.5 transition-all ${
+                  isLocked('tools') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                } ${
+                  form.tools.songs !== false
+                    ? 'bg-amber-500/10 border-amber-400/60 shadow-lg shadow-amber-950/30'
+                    : 'glass-subcard opacity-75 hover:opacity-100'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  disabled={isLocked('tools')}
+                  checked={form.tools.songs !== false}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      tools: { ...form.tools, songs: e.target.checked },
+                    })
+                  }
+                  className="w-5 h-5 mt-0.5 accent-amber-400 rounded cursor-pointer"
+                />
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Music className="w-4 h-4 text-amber-300" />
+                    יצירת שירים ומנגינות ושליחה למייל
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    מאפשר למתקשר לבקש יצירת שיר מקורי עם מילים ולחן/קובץ שמע בנושא מבוקש ושליחתו ישירות למייל שלו.
+                  </p>
+                </div>
+              </label>
+
+              {/* 4. AI Videos Tool */}
+              <label
+                className={`p-5 rounded-2xl border flex items-start gap-3.5 transition-all ${
+                  isLocked('tools') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                } ${
+                  form.tools.videos !== false
+                    ? 'bg-amber-500/10 border-amber-400/60 shadow-lg shadow-amber-950/30'
+                    : 'glass-subcard opacity-75 hover:opacity-100'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  disabled={isLocked('tools')}
+                  checked={form.tools.videos !== false}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      tools: { ...form.tools, videos: e.target.checked },
+                    })
+                  }
+                  className="w-5 h-5 mt-0.5 accent-amber-400 rounded cursor-pointer"
+                />
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Video className="w-4 h-4 text-amber-300" />
+                    יצירת סרטונים ומצגות ושליחה למייל
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    מאפשר למתקשר לבקש יצירת סרטון מונפש או מצגת וידאו קצרה לפי תיאור קולי ושליחתה כקובץ למייל שלו.
+                  </p>
+                </div>
+              </label>
+
+              {/* 5. Documents & Files Tool */}
+              <label
+                className={`p-5 rounded-2xl border flex items-start gap-3.5 transition-all md:col-span-2 lg:col-span-2 ${
+                  isLocked('tools') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                } ${
+                  form.tools.documents !== false
+                    ? 'bg-amber-500/10 border-amber-400/60 shadow-lg shadow-amber-950/30'
+                    : 'glass-subcard opacity-75 hover:opacity-100'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  disabled={isLocked('tools')}
+                  checked={form.tools.documents !== false}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      tools: { ...form.tools, documents: e.target.checked },
+                    })
+                  }
+                  className="w-5 h-5 mt-0.5 accent-amber-400 rounded cursor-pointer"
+                />
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <FileText className="w-4 h-4 text-amber-300" />
+                    יצירת קבצים ומסמכים (Word, PDF, Excel, קוד וטקסט) ושליחתם למייל
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    מאפשר למתקשר לבקש עריכת מכתב, חוזה, סיכום, טבלה או מסמך מקצועי — והבוט ייצר את הקובץ המוכן וישלח אותו כצרופה למייל של המתקשר.
+                  </p>
+                </div>
+              </label>
+
+              <fieldset disabled={isLocked('handsFree')} className="md:col-span-2 p-5 rounded-2xl glass-subcard border border-emerald-400/30 space-y-4 disabled:opacity-65">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-emerald-300">
+                      <span>דיבור רציף אנושי לחלוטין (ללא הקשת # וללא השהיה)</span>
+                      {renderLockedBadge('handsFree')}
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1">
+                      זיהוי אוטומטי ומהיר של סיום דיבור המתקשר ומענה מיידי של הבוט ללא שום המתנה.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.handsFreeMode !== false}
+                        onChange={(e) => setForm({ ...form, handsFreeMode: e.target.checked })}
+                        className="w-4 h-4 accent-emerald-400 rounded cursor-pointer"
+                      />
+                      {form.handsFreeMode !== false ? 'פעיל' : 'כבוי'}
+                    </label>
+                    {form.handsFreeMode !== false && (
+                      <select
+                        value={form.handsFreeAutoStopSec || 2}
+                        onChange={(e) =>
+                          setForm({ ...form, handsFreeAutoStopSec: Number(e.target.value) })
+                        }
+                        className="px-3 py-1.5 text-xs font-bold glass-input rounded-xl cursor-pointer"
+                      >
+                        <option value={1} className="bg-slate-900 text-white">
+                          אפס השהיה — רציף ומיידי (שנייה אחת)
+                        </option>
+                        <option value={2} className="bg-slate-900 text-white">
+                          מהיר מאוד וטבעי (2 שניות)
+                        </option>
+                        <option value={4} className="bg-slate-900 text-white">
+                          מאוזן (4 שניות)
+                        </option>
+                        <option value={6} className="bg-slate-900 text-white">
+                          משפטים ארוכים (6 שניות)
+                        </option>
+                      </select>
+                    )}
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="text-sm font-bold text-amber-300">
+                      התפרצות חיה לשיחה (Barge-In דו-כיווני — עצירה מיידית של הבוט כשהמתקשר מדבר)
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1">
+                      כאשר המתקשר מתחיל לדבר תוך כדי דברי הבוט, הבוט עוצר מיידית ומקשיב לו — ממש כמו שיחה אנושית חיה.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-amber-200 cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={form.instantBargeIn !== false}
+                      onChange={(e) => setForm({ ...form, instantBargeIn: e.target.checked })}
+                      className="w-4 h-4 accent-amber-400 rounded cursor-pointer"
+                    />
+                    {form.instantBargeIn !== false ? 'התפרצות חיה פעילה' : 'כבוי'}
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset disabled={isLocked('ownerPhones')} className="md:col-span-2 p-5 rounded-2xl glass-subcard border border-amber-400/30 space-y-2 disabled:opacity-65">
                 <label
                   htmlFor="cfg-tools-notification-email"
-                  className="flex items-center gap-2 text-sm font-bold text-amber-300"
+                  className="flex flex-wrap items-center gap-2 text-sm font-bold text-amber-300"
                 >
                   <Mail className="w-4 h-4 text-amber-400" />
-                  כתובת מייל של בעל המערכת / המזכירות לקבלת פניות והודעות מהבוט
+                  <span>כתובת מייל של בעל המערכת / המזכירות לקבלת פניות והודעות מהבוט</span>
+                  {renderLockedBadge('ownerPhones')}
                 </label>
                 <p className="text-xs text-slate-400">
                   הזן כאן את כתובת המייל של המשרד, המזכירות או שירות הלקוחות. בכל פעם שהבוט משמש כמזכיר, שירות לקוחות או נציג מכירות ומתקשר משאיר אצלו הודעה או פנייה — הבוט ישלח את פרטי הפנייה ישירות למייל זה.
@@ -1947,7 +2708,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   placeholder="your-email@gmail.com"
                   className="w-full px-4 py-2.5 text-sm glass-input rounded-xl font-mono text-left"
                 />
-              </div>
+              </fieldset>
             </div>
           </section>
         )}
@@ -1983,6 +2744,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           tenantId={tenantId}
           token={token}
           status={status}
+          locked={isLocked('secrets')}
           onStatusRefresh={onStatusRefresh}
           onNotify={onNotify}
         />

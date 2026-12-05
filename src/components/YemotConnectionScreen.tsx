@@ -14,6 +14,7 @@ import {
   Trash2,
   Settings,
   PhoneCall,
+  Lock,
 } from 'lucide-react';
 import { API_SERVER_ORIGIN, deleteExtension, setupYemotExtensionAuto } from '../api';
 import { DEFAULT_PRESETS, TenantStatus } from '../types';
@@ -50,15 +51,35 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
 }) => {
   const [selectedExt, setSelectedExt] = useState<string>(activeExt || status.yemotChatExt || '1');
   const [adminExt, setAdminExt] = useState<string>(status.yemotAdminExt || '');
+  const [adminPlacement, setAdminPlacement] = useState<'same' | 'separate'>(
+    status.adminSystemNumber ? 'separate' : 'same'
+  );
+  const [adminSystemNumber, setAdminSystemNumber] = useState<string>(
+    status.adminSystemNumber || ''
+  );
+  const [adminSystemPassword, setAdminSystemPassword] = useState<string>('');
   const [syncing, setSyncing] = useState(false);
   const [deletingExt, setDeletingExt] = useState<string | null>(null);
   const [showManualCode, setShowManualCode] = useState(false);
   const [copiedKey, setCopiedKey] = useState<'chat' | 'admin' | null>(null);
 
+  React.useEffect(() => {
+    if (status.yemotAdminExt !== undefined) {
+      setAdminExt(status.yemotAdminExt || '');
+    }
+    if (status.adminSystemNumber) {
+      setAdminPlacement('separate');
+      setAdminSystemNumber(status.adminSystemNumber);
+    }
+  }, [status.yemotAdminExt, status.adminSystemNumber]);
+
   const cleanId = tenantId.trim();
   const extSuffix = selectedExt === 'main' ? 'main' : selectedExt.trim();
-  const chatSnippet = `type=api\napi_link=${API_SERVER_ORIGIN}/chat/${cleanId}\napi_Hangup_send=no`;
-  const adminSnippet = `type=api\napi_link=${API_SERVER_ORIGIN}/admin/${cleanId}\napi_Hangup_send=no`;
+  const extensionsLocked = Boolean(status.governance?.lockedFields?.includes('extensions'));
+  const boundChatApiLink = status.chatApiLink || `${API_SERVER_ORIGIN}/chat/${cleanId}`;
+  const boundAdminApiLink = status.adminApiLink || `${API_SERVER_ORIGIN}/admin/${cleanId}`;
+  const chatSnippet = `type=api\napi_link=${boundChatApiLink}\napi_Hangup_send=no`;
+  const adminSnippet = `type=api\napi_link=${boundAdminApiLink}\napi_Hangup_send=no`;
 
   const handleAutoSetup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,15 +88,34 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
       return;
     }
 
+    if (adminPlacement === 'separate') {
+      if (!adminSystemNumber.trim()) {
+        onNotify('error', 'נא להזין את מספר מערכת ימות המשיח הנפרדת לשלוחת הניהול.');
+        return;
+      }
+      if (!adminSystemPassword.trim() && !status.adminSystemPasswordSet) {
+        onNotify('error', 'נא להזין את סיסמת הניהול של המערכת הנפרדת.');
+        return;
+      }
+      if (!adminExt.trim()) {
+        onNotify('error', 'נא להזין מספר שלוחה לשלוחת הניהול במערכת הנפרדת (למשל 1 או 9).');
+        return;
+      }
+    }
+
     setSyncing(true);
     try {
       const target = selectedExt.trim();
       const res = await setupYemotExtensionAuto(tenantId, token, {
         chatExt: target,
         adminExt: adminExt.trim(),
+        adminSystemNumber: adminPlacement === 'separate' ? adminSystemNumber.trim() : '',
+        adminSystemPassword:
+          adminPlacement === 'separate' ? adminSystemPassword.trim() || undefined : '',
       });
       await onSwitchExt(target);
       await onStatusRefresh();
+      setAdminSystemPassword('');
       onNotify('success', res.message);
     } catch (err) {
       const msg =
@@ -96,7 +136,10 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
       const res = await deleteExtension(tenantId, token, extKey);
       await onSwitchExt(res.activeExt);
       await onStatusRefresh();
-      onNotify('success', `שלוחה ${extKey} הוסרה מרשימת השלוחות של המערכת.`);
+      onNotify(
+        'success',
+        `שלוחה ${extKey === 'main' ? 'הראשית' : extKey} נמחקה מהבוט והוגדרה כשלוחת תפריט פשוט באתר ימות המשיח.`
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'מחיקת השלוחה נכשלה.';
       onNotify('error', msg);
@@ -130,8 +173,14 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
               <Layers className="w-4 h-4" />
               <span>ריבוי שלוחות צ&apos;אט באותה מערכת · בידוד מוחלט בין השלוחות</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-              שלוחות ה-AI הפעילות במערכת {status.id || tenantId}
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white flex flex-wrap items-center gap-2">
+              <span>שלוחות ה-AI הפעילות במערכת {status.id || tenantId}</span>
+              {extensionsLocked && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold">
+                  <Lock className="w-3.5 h-3.5" />
+                  ניהול שלוחות נעול ע״י מנהל ראשי
+                </span>
+              )}
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
               ניתן להגדיר באותה מערכת ימות המשיח מספר שלוחות צ&apos;אט שונות (למשל שלוחה 1 למזכיר, שלוחה 2 למכירות, שלוחה 3 לשיחה חופשית) — לכל שלוחה קול קבוע, תפקיד וזיכרון שיחות נפרדים לחלוטין!
@@ -204,7 +253,7 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
                     ערוך הגדרות שלוחה זו
                   </button>
 
-                  {extensionsList.length > 1 && (
+                  {extensionsList.length > 1 && !extensionsLocked && (
                     <button
                       type="button"
                       disabled={deletingExt === item.ext}
@@ -231,8 +280,14 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
                 <Zap className="w-4 h-4 text-amber-300" />
                 <span>חיבור קבוע ויציב 24/7 לענן · ללא צורך בהגדרה מחדש</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                הוספה או חיבור שלוחת צ&apos;אט ושלוחת ניהול בימות המשיח
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex flex-wrap items-center gap-2">
+                <span>הוספה או חיבור שלוחת צ&apos;אט ושלוחת ניהול בימות המשיח</span>
+                {extensionsLocked && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">
+                    <Lock className="w-3.5 h-3.5" />
+                    נעול ע״י מנהל ראשי
+                  </span>
+                )}
               </h1>
               <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
                 בחר שלוחה קיימת או הקלד מספר שלוחה חדשה במערכת שלך (<span dir="ltr" className="font-mono font-bold text-cyan-300">{status.id || tenantId}</span>) ולחץ על הכפתור — השרת יגדיר את השלוחה בימות המשיח עם חיבור קבוע שלעולם לא מתנתק!
@@ -257,6 +312,7 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
         </div>
 
         <form onSubmit={handleAutoSetup} className="p-6 sm:p-8 space-y-7">
+          <fieldset disabled={extensionsLocked} className="space-y-7 disabled:opacity-65">
           {/* Quick Extension Selection Grid */}
           <div>
             <label className="block text-sm font-bold text-white mb-3">
@@ -320,25 +376,90 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl glass-subcard">
+            <div className="p-4 rounded-2xl glass-subcard space-y-3">
               <label
                 htmlFor="custom-admin-ext"
-                className="flex items-center gap-2 text-sm font-bold text-slate-200 mb-2"
+                className="flex items-center gap-2 text-sm font-bold text-slate-200"
               >
                 <ShieldAlert className="w-4 h-4 text-indigo-400" />
                 שלוחת ניהול טלפונית מלאה (מומלץ — למשל שלוחה 9)
               </label>
+
+              {/* Same System vs Separate Yemot System selector */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setAdminPlacement('same')}
+                  className={`py-2 px-3 rounded-xl font-bold border text-right cursor-pointer transition-all ${
+                    adminPlacement === 'same'
+                      ? 'bg-indigo-500/20 border-indigo-400/60 text-indigo-200'
+                      : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  באותה מערכת ({status.id || cleanId}) בשלוחה נפרדת
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAdminPlacement('separate')}
+                  className={`py-2 px-3 rounded-xl font-bold border text-right cursor-pointer transition-all ${
+                    adminPlacement === 'separate'
+                      ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                      : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  במערכת ימות אחרת נפרדת לגמרי
+                </button>
+              </div>
+
               <input
                 id="custom-admin-ext"
                 type="text"
                 dir="ltr"
                 value={adminExt}
                 onChange={(e) => setAdminExt(e.target.value)}
-                placeholder="הקלד מספר שלוחה לניהול טלפוני (למשל 9)"
+                placeholder="מספר שלוחה לניהול טלפוני (למשל 9 או root לראשית)"
                 className="w-full px-4 py-2.5 text-sm glass-input rounded-xl font-mono text-left"
               />
-              <p className="text-xs text-slate-400 mt-2">
-                כוללת את כל 100% האפשרויות שבאתר (כולל הקלטה קולית ותמלול אוטומטי של פרטי העסק והוראות הנציג!).
+
+              {adminPlacement === 'separate' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label className="block text-[11px] font-bold text-amber-200 mb-1">
+                      מספר מערכת הניהול הנפרדת
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={adminSystemNumber}
+                      onChange={(e) => setAdminSystemNumber(e.target.value)}
+                      placeholder="077-0000000"
+                      className="w-full px-3 py-2 text-xs glass-input rounded-xl font-mono text-left"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-amber-200 mb-1">
+                      סיסמת ניהול של המערכת הנפרדת
+                    </label>
+                    <input
+                      type="password"
+                      dir="ltr"
+                      value={adminSystemPassword}
+                      onChange={(e) => setAdminSystemPassword(e.target.value)}
+                      placeholder={
+                        status.adminSystemPasswordSet
+                          ? 'שמורה במערכת (השאר ריק לשמירה)'
+                          : 'הזן סיסמת המערכת הנפרדת'
+                      }
+                      className="w-full px-3 py-2 text-xs glass-input rounded-xl font-mono text-left"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <p className="text-xs text-slate-400">
+                {adminPlacement === 'separate'
+                  ? 'שלוחת הצ׳אט תפעל במערכת הראשית, וכל שלוחת הניהול (כולל שמיעת הקלטות והפקת עלונים) תפעל ממערכת הניהול הנפרדת שהגדרת כאן — בצורה מאובטחת וחסומה להעתקה זרה.'
+                  : 'כוללת את כל 100% האפשרויות שבאתר (כולל שמיעת הקלטות והפקת עלונים ומסמכים, והקלטה קולית ותמלול אוטומטי).'}
               </p>
             </div>
           </div>
@@ -350,8 +471,8 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
             </div>
             <button
               type="submit"
-              disabled={syncing}
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-bold text-white btn-glow rounded-2xl transition-all cursor-pointer whitespace-nowrap shrink-0"
+              disabled={syncing || extensionsLocked}
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-bold text-white btn-glow rounded-2xl transition-all cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
             >
               {syncing ? (
                 <>
@@ -366,6 +487,7 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
               )}
             </button>
           </div>
+          </fieldset>
         </form>
       </section>
 
@@ -399,13 +521,13 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
             },
             {
               key: 'מקש 3',
-              title: 'פרמטרים ייעודיים לתפקיד ורטוריקה',
-              desc: 'הקלטת שם בעל הקו וזמינות (למזכיר), קטלוג ומבצעים ורטוריקת שכנוע (למכירות), נהלים (לשירות) או אופי הדמות (לשיחה חופשית).',
-            },
-            {
-              key: 'מקש 3',
               title: 'אולפן הקולות האנושיים של גוגל סטודיו',
               desc: 'בחירה מבין 30 קולות הגברים והנשים האנושיים של גוגל סטודיו, שמיעת דוגמה חיה, מהירות דיבור וניקוד אוטומטי.',
+            },
+            {
+              key: 'מקש 4',
+              title: 'סגנון דיבור ופרמטרים ייעודיים לתפקיד',
+              desc: 'בחירת סגנון דיבור, הקלטת שם בעל הקו וזמינות (למזכיר), קטלוג ומבצעים (למכירות), נהלים (לשירות) או אופי הדמות (לשיחה חופשית).',
             },
             {
               key: 'מקש 5',
@@ -468,82 +590,91 @@ export const YemotConnectionScreen: React.FC<YemotConnectionScreenProps> = ({
         </button>
 
         {showManualCode && (
-          <div className="p-6 pt-2 border-t border-white/10 grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Manual Chat Snippet */}
-            <div className="p-5 rounded-2xl glass-subcard flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-sm font-bold text-white mb-2">
-                  <PhoneIncoming className="w-4 h-4 text-cyan-400" />
-                  <span>קוד לשלוחת הצ&apos;אט {extSuffix} (ext.ini)</span>
-                </div>
-                <div
-                  className="bg-slate-950/90 border border-white/10 text-slate-100 rounded-xl p-4 font-mono text-xs leading-relaxed select-all overflow-x-auto"
-                  dir="ltr"
-                >
-                  <div className="text-emerald-400">type=api</div>
-                  <div className="text-cyan-300">
-                    api_link={API_SERVER_ORIGIN}/chat/{cleanId}/{extSuffix}
-                  </div>
-                  <div className="text-slate-400">api_Hangup_send=no</div>
-                </div>
-              </div>
-              <div className="mt-4 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => handleCopy('chat', chatSnippet, 'שלוחת הצ׳אט')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl cursor-pointer"
-                >
-                  {copiedKey === 'chat' ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      הועתק!
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      העתק קוד
-                    </>
-                  )}
-                </button>
-              </div>
+          <div className="p-6 pt-2 border-t border-white/10 space-y-4">
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>
+                <strong>מוצמד בלעדית למערכת זו — חסום להעתקה למערכת אחרת:</strong> קישורי ה-API כוללים מזהה קריפטוגרפי ייחודי ואימות מול מספר המערכת המורשה (<span dir="ltr" className="font-mono font-bold">{status.id || cleanId}</span>). העתקת הקוד לקו אחר תיחסם מיידית.
+              </span>
             </div>
 
-            {/* Manual Admin Snippet */}
-            <div className="p-5 rounded-2xl glass-subcard flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-sm font-bold text-white mb-2">
-                  <ShieldAlert className="w-4 h-4 text-amber-400" />
-                  <span>קוד לשלוחת הניהול הטלפונית (ext.ini)</span>
-                </div>
-                <div
-                  className="bg-slate-950/90 border border-white/10 text-slate-100 rounded-xl p-4 font-mono text-xs leading-relaxed select-all overflow-x-auto"
-                  dir="ltr"
-                >
-                  <div className="text-emerald-400">type=api</div>
-                  <div className="text-amber-300">
-                    api_link={API_SERVER_ORIGIN}/admin/{cleanId}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Manual Chat Snippet */}
+              <div className="p-5 rounded-2xl glass-subcard flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold text-white mb-2">
+                    <PhoneIncoming className="w-4 h-4 text-cyan-400" />
+                    <span>קוד מוצפן לשלוחת הצ&apos;אט {extSuffix} (ext.ini)</span>
                   </div>
-                  <div className="text-slate-400">api_Hangup_send=no</div>
+                  <div
+                    className="bg-slate-950/90 border border-white/10 text-slate-100 rounded-xl p-4 font-mono text-xs leading-relaxed select-all overflow-x-auto"
+                    dir="ltr"
+                  >
+                    <div className="text-emerald-400">type=api</div>
+                    <div className="text-cyan-300">
+                      api_link={boundChatApiLink}
+                    </div>
+                    <div className="text-slate-400">api_Hangup_send=no</div>
+                  </div>
+                </div>
+                <div className="mt-4 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('chat', chatSnippet, 'שלוחת הצ׳אט')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl cursor-pointer"
+                  >
+                    {copiedKey === 'chat' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        הועתק!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        העתק קוד
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
-              <div className="mt-4 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => handleCopy('admin', adminSnippet, 'שלוחת הניהול')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl cursor-pointer"
-                >
-                  {copiedKey === 'admin' ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      הועתק!
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      העתק קוד
-                    </>
-                  )}
-                </button>
+
+              {/* Manual Admin Snippet */}
+              <div className="p-5 rounded-2xl glass-subcard flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold text-white mb-2">
+                    <ShieldAlert className="w-4 h-4 text-amber-400" />
+                    <span>קוד מוצפן לשלוחת הניהול הטלפונית (ext.ini)</span>
+                  </div>
+                  <div
+                    className="bg-slate-950/90 border border-white/10 text-slate-100 rounded-xl p-4 font-mono text-xs leading-relaxed select-all overflow-x-auto"
+                    dir="ltr"
+                  >
+                    <div className="text-emerald-400">type=api</div>
+                    <div className="text-amber-300">
+                      api_link={boundAdminApiLink}
+                    </div>
+                    <div className="text-slate-400">api_Hangup_send=no</div>
+                  </div>
+                </div>
+                <div className="mt-4 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('admin', adminSnippet, 'שלוחת הניהול')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl cursor-pointer"
+                  >
+                    {copiedKey === 'admin' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        הועתק!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        העתק קוד
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

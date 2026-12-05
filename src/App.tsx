@@ -23,6 +23,8 @@ import {
   Layers,
   Plus,
   Radio,
+  UserCheck,
+  FileText,
 } from 'lucide-react';
 import {
   DEFAULT_CONFIG,
@@ -45,9 +47,18 @@ import { SettingsScreen } from './components/SettingsScreen';
 import { YemotConnectionScreen } from './components/YemotConnectionScreen';
 import { PrivacyScreen } from './components/PrivacyScreen';
 import { SuperAdminScreen } from './components/SuperAdminScreen';
+import { ManagerInquiriesScreen } from './components/ManagerInquiriesScreen';
+import { CollectedContentScreen } from './components/CollectedContentScreen';
 import { PWAInstallButton } from './components/PWAInstallButton';
 
-type ActiveTab = 'overview' | 'settings' | 'yemot' | 'privacy' | 'super_admin';
+type ActiveTab =
+  | 'overview'
+  | 'settings'
+  | 'recordings'
+  | 'manager_inquiries'
+  | 'yemot'
+  | 'privacy'
+  | 'super_admin';
 
 export default function App() {
   const [tenantId, setTenantId] = useState('');
@@ -322,17 +333,23 @@ export default function App() {
             />
           </div>
         ) : (
-          <div className="w-full max-w-md glass-card glass-card-hover animate-fade-up rounded-3xl p-8 sm:p-10 border border-white/10">
-            {/* Minimalist Brand Emblem */}
+          <div className="w-full max-w-md glass-card glass-card-hover animate-fade-up rounded-3xl p-8 sm:p-11 border border-amber-400/20 relative overflow-hidden">
+            {/* Subtle top gold accent line */}
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
+
+            {/* Executive Luxury Brand Emblem */}
             <div className="flex flex-col items-center text-center mb-8">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center mb-3.5 shadow-lg shadow-black/50">
-                <Bot className="w-6 h-6" />
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/20 via-amber-500/10 to-transparent border border-amber-400/40 text-amber-300 flex items-center justify-center mb-4 shadow-xl shadow-black/60">
+                <Bot className="w-7 h-7" />
               </div>
-              <h1 className="text-2xl font-extrabold text-gold-gradient tracking-tight">
+              <div className="text-[11px] font-bold tracking-widest uppercase text-amber-300/80 mb-1">
+                EXECUTIVE VOICE AI PLATFORM
+              </div>
+              <h1 className="text-3xl font-extrabold text-gold-gradient tracking-tight">
                 ימות AI
               </h1>
-              <p className="text-xs text-slate-400 mt-1">
-                הזן פרטי מערכת לכניסה
+              <p className="text-xs text-slate-400 mt-1.5">
+                מערכת ניהול שלוחות קוליות חכמות ואולפן דיבור אנושי
               </p>
             </div>
 
@@ -353,10 +370,10 @@ export default function App() {
                   htmlFor="login-system-number"
                   className="block text-xs font-bold text-slate-300 mb-1.5"
                 >
-                  מספר מערכת
+                  מספר מערכת ימות המשיח
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-amber-400/70 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="login-system-number"
                     type="text"
@@ -377,10 +394,10 @@ export default function App() {
                   htmlFor="login-password"
                   className="block text-xs font-bold text-slate-300 mb-1.5"
                 >
-                  סיסמה
+                  סיסמת ניהול מערכת
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-amber-400/70 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
@@ -412,7 +429,7 @@ export default function App() {
                   htmlFor="login-custom-token"
                   className="block text-xs font-bold text-slate-400 mb-1.5"
                 >
-                  טוקן <span className="text-[11px] font-normal text-slate-500">(אופציונלי)</span>
+                  טוקן אבטחה <span className="text-[11px] font-normal text-slate-500">(אופציונלי)</span>
                 </label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -431,15 +448,15 @@ export default function App() {
               <button
                 type="submit"
                 disabled={loginLoading}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm btn-glow disabled:opacity-60 rounded-xl transition-all cursor-pointer mt-2"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm btn-glow disabled:opacity-60 rounded-xl transition-all cursor-pointer mt-3"
               >
                 {loginLoading ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    מתחבר...
+                    מתחבר למערכת...
                   </>
                 ) : (
-                  <span>כניסה</span>
+                  <span>כניסה למרכז הניהול</span>
                 )}
               </button>
             </form>
@@ -549,6 +566,8 @@ export default function App() {
   const navItems: Array<{ id: ActiveTab; label: string; icon: React.ReactNode }> = [
     { id: 'overview', label: 'לוח בקרה ושלוחות', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'settings', label: 'הגדרות מענה, רטוריקה וקול', icon: <Settings className="w-4 h-4" /> },
+    { id: 'recordings', label: 'הקלטות והפקת מסמכים', icon: <FileText className="w-4 h-4" /> },
+    { id: 'manager_inquiries', label: 'טלפון מנהל ויומן פניות', icon: <UserCheck className="w-4 h-4" /> },
     { id: 'yemot', label: 'חיבור לימות המשיח', icon: <Cable className="w-4 h-4" /> },
     { id: 'privacy', label: 'זיכרון שיחות ופרטיות', icon: <Shield className="w-4 h-4" /> },
   ];
@@ -570,23 +589,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen ambient-canvas flex flex-col" dir="rtl">
-      {/* Two-Tier Spacious Header — Zero crowding of navigation or settings tabs */}
-      <header className="bg-[#08090c]/95 backdrop-blur-xl border-b border-white/[0.08] sticky top-0 z-20">
+      {/* Two-Tier Spacious Luxury Executive Header */}
+      <header className="bg-[#05070c]/90 backdrop-blur-2xl border-b border-amber-400/15 sticky top-0 z-20 shadow-2xl shadow-black/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           {/* Tier 1: Brand Identity + Active Extension Switcher + Logout */}
-          <div className="py-3 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06]">
+          <div className="py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06]">
             {/* Brand & Active System */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/25 via-amber-500/10 to-transparent border border-amber-400/40 text-amber-300 flex items-center justify-center shadow-lg shadow-black/40">
                 <Bot className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-base font-extrabold text-white leading-none">
+                  <span className="text-lg font-extrabold text-gold-gradient leading-none">
                     ימות AI
                   </span>
                   <span
-                    className="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/10 text-[11px] font-mono text-amber-300"
+                    className="px-2.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-400/30 text-[11px] font-mono font-bold text-amber-300 tabular-nums"
                     dir="ltr"
                   >
                     {status.id || tenantId}
@@ -612,9 +631,9 @@ export default function App() {
                       key={extItem.ext}
                       type="button"
                       onClick={() => handleSwitchExt(extItem.ext)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                         selected
-                          ? 'bg-amber-400 text-slate-950 shadow-sm'
+                          ? 'btn-glow'
                           : 'bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08] border border-white/10'
                       }`}
                     >
@@ -626,7 +645,15 @@ export default function App() {
                   );
                 })}
 
-                {!addingNewExt ? (
+                {status.governance?.lockedFields?.includes('extensions') ? (
+                  <span
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-lg"
+                    title="פתיחת שלוחות נעולה ע״י המנהל הראשי"
+                  >
+                    <Lock className="w-3 h-3" />
+                    <span className="hidden md:inline">שלוחות נעולות</span>
+                  </span>
+                ) : !addingNewExt ? (
                   <button
                     type="button"
                     onClick={() => setAddingNewExt(true)}
@@ -774,6 +801,30 @@ export default function App() {
             onConfigUpdate={setConfig}
             onStatusRefresh={handleRefreshStatus}
             onSwitchExt={handleSwitchExt}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'recordings' && (
+          <CollectedContentScreen
+            tenantId={tenantId}
+            token={token}
+            activeExt={activeExt}
+            config={config}
+            onConfigUpdate={setConfig}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'manager_inquiries' && (
+          <ManagerInquiriesScreen
+            tenantId={tenantId}
+            token={token}
+            activeExt={activeExt}
+            config={config}
+            status={status}
+            onConfigUpdate={setConfig}
+            onStatusRefresh={handleRefreshStatus}
             onNotify={notify}
           />
         )}

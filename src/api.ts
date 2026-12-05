@@ -1,13 +1,24 @@
 import {
+  CollectedRecording,
   DEFAULT_CONFIG,
   DEFAULT_PRESETS,
   DEFAULT_ROLE_PARAMS,
   DEFAULT_VOICES,
+  GeneratedPublication,
+  GlobalSuperAdminPolicy,
+  LockableSettingKey,
+  RoleType,
   SecretsPayload,
+  SuperAdminApiKeyItem,
   SuperAdminOverviewResponse,
   TenantConfig,
+  TenantGovernance,
   TenantOptions,
   TenantStatus,
+  VaultCapabilitiesSummary,
+  VaultKeyVerificationResult,
+  VoiceExpressivenessLevel,
+  VoiceProviderPreference,
   YemotAutoSetupResponse,
 } from './types';
 
@@ -197,6 +208,58 @@ export function normalizeConfig(raw: Partial<TenantConfig> | null | undefined): 
             ? rp.free_chat.conversationMode
             : DEFAULT_ROLE_PARAMS.free_chat.conversationMode,
       },
+      voice_collector: {
+        documentType:
+          rp?.voice_collector?.documentType &&
+          ['newsletter', 'article', 'document'].includes(rp.voice_collector.documentType)
+            ? rp.voice_collector.documentType
+            : DEFAULT_ROLE_PARAMS.voice_collector.documentType,
+        outputFormat:
+          rp?.voice_collector?.outputFormat &&
+          ['pdf', 'word'].includes(rp.voice_collector.outputFormat)
+            ? rp.voice_collector.outputFormat
+            : DEFAULT_ROLE_PARAMS.voice_collector.outputFormat,
+        writingStyle:
+          rp?.voice_collector?.writingStyle ?? DEFAULT_ROLE_PARAMS.voice_collector.writingStyle,
+        writingInstructions:
+          rp?.voice_collector?.writingInstructions ??
+          DEFAULT_ROLE_PARAMS.voice_collector.writingInstructions,
+        documentTitlePrefix:
+          rp?.voice_collector?.documentTitlePrefix ??
+          DEFAULT_ROLE_PARAMS.voice_collector.documentTitlePrefix,
+        afterRecordAction:
+          rp?.voice_collector?.afterRecordAction === 'goto_ext' ? 'goto_ext' : 'hangup',
+        returnToExt:
+          rp?.voice_collector?.returnToExt ?? DEFAULT_ROLE_PARAMS.voice_collector.returnToExt,
+        recordMaxSec:
+          typeof rp?.voice_collector?.recordMaxSec === 'number'
+            ? Math.min(600, Math.max(15, rp.voice_collector.recordMaxSec))
+            : DEFAULT_ROLE_PARAMS.voice_collector.recordMaxSec,
+        recipientEmails: Array.isArray(rp?.voice_collector?.recipientEmails)
+          ? rp.voice_collector.recipientEmails.map((e) => String(e).trim()).filter(Boolean)
+          : [],
+        clearAfterPublish: Boolean(rp?.voice_collector?.clearAfterPublish),
+        scheduleEnabled: Boolean(rp?.voice_collector?.scheduleEnabled),
+        scheduleFrequency:
+          rp?.voice_collector?.scheduleFrequency &&
+          ['daily', 'weekly', 'monthly'].includes(rp.voice_collector.scheduleFrequency)
+            ? rp.voice_collector.scheduleFrequency
+            : DEFAULT_ROLE_PARAMS.voice_collector.scheduleFrequency,
+        scheduleDayOfWeek:
+          typeof rp?.voice_collector?.scheduleDayOfWeek === 'number'
+            ? Math.min(6, Math.max(0, rp.voice_collector.scheduleDayOfWeek))
+            : DEFAULT_ROLE_PARAMS.voice_collector.scheduleDayOfWeek,
+        scheduleDayOfMonth:
+          typeof rp?.voice_collector?.scheduleDayOfMonth === 'number'
+            ? Math.min(31, Math.max(1, rp.voice_collector.scheduleDayOfMonth))
+            : DEFAULT_ROLE_PARAMS.voice_collector.scheduleDayOfMonth,
+        scheduleTime:
+          typeof rp?.voice_collector?.scheduleTime === 'string' &&
+          /^\d{2}:\d{2}$/.test(rp.voice_collector.scheduleTime)
+            ? rp.voice_collector.scheduleTime
+            : DEFAULT_ROLE_PARAMS.voice_collector.scheduleTime,
+        lastScheduledSentAt: rp?.voice_collector?.lastScheduledSentAt,
+      },
     },
     greeting: c.greeting ?? DEFAULT_CONFIG.greeting,
     goodbye: c.goodbye ?? DEFAULT_CONFIG.goodbye,
@@ -227,6 +290,12 @@ export function normalizeConfig(raw: Partial<TenantConfig> | null | undefined): 
     tools: {
       email: typeof c.tools?.email === 'boolean' ? c.tools.email : DEFAULT_CONFIG.tools.email,
       images: typeof c.tools?.images === 'boolean' ? c.tools.images : DEFAULT_CONFIG.tools.images,
+      songs: typeof c.tools?.songs === 'boolean' ? c.tools.songs : DEFAULT_CONFIG.tools.songs,
+      videos: typeof c.tools?.videos === 'boolean' ? c.tools.videos : DEFAULT_CONFIG.tools.videos,
+      documents:
+        typeof c.tools?.documents === 'boolean'
+          ? c.tools.documents
+          : DEFAULT_CONFIG.tools.documents,
     },
     voice: {
       name: c.voice?.name || DEFAULT_CONFIG.voice.name,
@@ -234,6 +303,16 @@ export function normalizeConfig(raw: Partial<TenantConfig> | null | undefined): 
         typeof c.voice?.speakingRate === 'number'
           ? Math.min(Math.max(c.voice.speakingRate, 0.7), 1.3)
           : DEFAULT_CONFIG.voice.speakingRate,
+      provider:
+        c.voice?.provider &&
+        ['auto', 'elevenlabs', 'google', 'openai', 'azure'].includes(c.voice.provider)
+          ? (c.voice.provider as VoiceProviderPreference)
+          : 'auto',
+      expressiveness:
+        c.voice?.expressiveness &&
+        ['natural', 'expressive', 'broadcast'].includes(c.voice.expressiveness)
+          ? (c.voice.expressiveness as VoiceExpressivenessLevel)
+          : 'natural',
     },
     yemotChatExt:
       typeof c.yemotChatExt === 'string' ? c.yemotChatExt : DEFAULT_CONFIG.yemotChatExt,
@@ -247,10 +326,15 @@ export function normalizeConfig(raw: Partial<TenantConfig> | null | undefined): 
       typeof c.handsFreeAutoStopSec === 'number'
         ? c.handsFreeAutoStopSec
         : DEFAULT_CONFIG.handsFreeAutoStopSec,
+    instantBargeIn:
+      typeof c.instantBargeIn === 'boolean' ? c.instantBargeIn : DEFAULT_CONFIG.instantBargeIn,
     notificationEmail:
       typeof c.notificationEmail === 'string'
         ? c.notificationEmail
         : DEFAULT_CONFIG.notificationEmail,
+    ownerPhones: Array.isArray(c.ownerPhones)
+      ? c.ownerPhones.map((p) => String(p).trim()).filter(Boolean)
+      : [],
   };
 }
 
@@ -279,7 +363,12 @@ export async function updateConfig(
 export async function setupYemotExtensionAuto(
   tenantId: string,
   token: string,
-  payload: { chatExt: string; adminExt?: string }
+  payload: {
+    chatExt: string;
+    adminExt?: string;
+    adminSystemNumber?: string;
+    adminSystemPassword?: string;
+  }
 ): Promise<YemotAutoSetupResponse> {
   return request<YemotAutoSetupResponse>(tenantId, token, '/setup-yemot', {
     method: 'POST',
@@ -326,6 +415,7 @@ export async function fetchOptions(tenantId: string, token: string): Promise<Ten
           ? res.styles
           : ['warm', 'formal', 'brief', 'humorous', 'calm', 'energetic'],
       voices: Array.isArray(res.voices) && res.voices.length > 0 ? res.voices : DEFAULT_VOICES,
+      vaultCapabilities: res.vaultCapabilities,
     };
   } catch {
     return {
@@ -340,11 +430,24 @@ export async function previewTts(
   tenantId: string,
   token: string,
   voice: string,
-  text: string
+  text: string,
+  options?: {
+    speakingRate?: number;
+    provider?: VoiceProviderPreference;
+    expressiveness?: VoiceExpressivenessLevel;
+    useNikud?: boolean;
+  }
 ): Promise<{ mime: string; base64: string }> {
   return request<{ mime: string; base64: string }>(tenantId, token, '/tts-preview', {
     method: 'POST',
-    body: JSON.stringify({ voice, text }),
+    body: JSON.stringify({
+      voice,
+      text,
+      speakingRate: options?.speakingRate,
+      provider: options?.provider,
+      expressiveness: options?.expressiveness,
+      useNikud: options?.useNikud,
+    }),
   });
 }
 
@@ -428,6 +531,173 @@ export async function deleteCallerMemory(
   );
 }
 
+export async function deleteInquiry(
+  tenantId: string,
+  token: string,
+  inquiryId: string
+): Promise<{ ok: boolean; clearedCount?: number }> {
+  return request<{ ok: boolean; clearedCount?: number }>(
+    tenantId,
+    token,
+    `/inquiries/${encodeURIComponent(inquiryId.trim())}`,
+    {
+      method: 'DELETE',
+    }
+  );
+}
+
+export async function fetchCollectedRecordings(
+  tenantId: string,
+  token: string,
+  ext?: string
+): Promise<{ ok: boolean; recordings: CollectedRecording[] }> {
+  const query = ext ? `?ext=${encodeURIComponent(ext.trim())}` : '';
+  return request<{ ok: boolean; recordings: CollectedRecording[] }>(
+    tenantId,
+    token,
+    `/collected-recordings${query}`,
+    { method: 'GET' }
+  );
+}
+
+export async function createCollectedRecording(
+  tenantId: string,
+  token: string,
+  payload: { ext?: string; callerPhone?: string; transcript: string }
+): Promise<{ ok: boolean; recording: CollectedRecording }> {
+  return request<{ ok: boolean; recording: CollectedRecording }>(
+    tenantId,
+    token,
+    '/collected-recordings',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function updateCollectedRecording(
+  tenantId: string,
+  token: string,
+  recId: string,
+  payload: { transcript?: string; status?: 'new' | 'published' }
+): Promise<{ ok: boolean; recording: CollectedRecording }> {
+  return request<{ ok: boolean; recording: CollectedRecording }>(
+    tenantId,
+    token,
+    `/collected-recordings/${encodeURIComponent(recId.trim())}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function deleteCollectedRecording(
+  tenantId: string,
+  token: string,
+  recId: string,
+  ext?: string
+): Promise<{ ok: boolean; deletedCount: number; recordings: CollectedRecording[] }> {
+  const query = ext ? `?ext=${encodeURIComponent(ext.trim())}` : '';
+  return request<{ ok: boolean; deletedCount: number; recordings: CollectedRecording[] }>(
+    tenantId,
+    token,
+    `/collected-recordings/${encodeURIComponent(recId.trim())}${query}`,
+    { method: 'DELETE' }
+  );
+}
+
+export async function fetchPublications(
+  tenantId: string,
+  token: string,
+  ext?: string
+): Promise<{ ok: boolean; publications: GeneratedPublication[] }> {
+  const query = ext ? `?ext=${encodeURIComponent(ext.trim())}` : '';
+  return request<{ ok: boolean; publications: GeneratedPublication[] }>(
+    tenantId,
+    token,
+    `/publications${query}`,
+    { method: 'GET' }
+  );
+}
+
+export async function generatePublication(
+  tenantId: string,
+  token: string,
+  payload: {
+    ext?: string;
+    recordingIds?: string[];
+    onlyNew?: boolean;
+    docType: 'newsletter' | 'article' | 'document';
+    format: 'pdf' | 'word';
+    writingStyle?: string;
+    writingInstructions?: string;
+    title?: string;
+    recipientEmails?: string[];
+    sendEmail: boolean;
+    clearAfterPublish?: boolean;
+  }
+): Promise<{
+  ok: boolean;
+  publication: GeneratedPublication;
+  fileBase64: string;
+  mime: string;
+  filename: string;
+  emailsSent: number;
+  emailsFailed: number;
+  recordings: CollectedRecording[];
+}> {
+  return request(tenantId, token, '/publications/generate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function downloadPublicationBlob(
+  tenantId: string,
+  token: string,
+  pubId: string,
+  format: 'pdf' | 'word',
+  fallbackTitle: string
+): Promise<void> {
+  const url = `${getBaseApiUrl(tenantId)}/publications/${encodeURIComponent(pubId.trim())}/download?format=${format}`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token.trim()}`,
+    },
+  });
+  if (!response.ok) {
+    throw new ApiError('הורדת המסמך נכשלה.', response.status);
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const ext = format === 'word' ? 'docx' : 'pdf';
+  a.href = objectUrl;
+  a.download = `${fallbackTitle.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 48) || 'document'}.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+}
+
+export async function deletePublication(
+  tenantId: string,
+  token: string,
+  pubId: string,
+  ext?: string
+): Promise<{ ok: boolean; publications: GeneratedPublication[] }> {
+  const query = ext ? `?ext=${encodeURIComponent(ext.trim())}` : '';
+  return request<{ ok: boolean; publications: GeneratedPublication[] }>(
+    tenantId,
+    token,
+    `/publications/${encodeURIComponent(pubId.trim())}${query}`,
+    { method: 'DELETE' }
+  );
+}
+
 export async function fetchSuperAdminOverview(
   password: string,
   managerCode: string
@@ -471,4 +741,214 @@ export async function syncAllSuperAdminSystems(
   }
   return data as { ok: boolean; message: string };
 }
+
+export async function saveSuperAdminApiKey(
+  password: string,
+  managerCode: string,
+  keyItem: Omit<SuperAdminApiKeyItem, 'id' | 'createdAt'> & { id?: string }
+): Promise<{ ok: boolean; apiKeys: SuperAdminApiKeyItem[]; message: string }> {
+  const response = await fetch('/api/super-admin/api-keys', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-super-password': password.trim(),
+      'x-super-code': managerCode.trim(),
+    },
+    body: JSON.stringify({
+      password: password.trim(),
+      managerCode: managerCode.trim(),
+      keyItem,
+      item: keyItem,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data?.error || 'שמירת המפתח נכשלה.', response.status);
+  }
+  return data as { ok: boolean; apiKeys: SuperAdminApiKeyItem[]; message: string };
+}
+
+export async function deleteSuperAdminApiKey(
+  password: string,
+  managerCode: string,
+  keyId: string
+): Promise<{ ok: boolean; apiKeys: SuperAdminApiKeyItem[]; message: string }> {
+  const response = await fetch(`/api/super-admin/api-keys/${encodeURIComponent(keyId)}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-super-password': password.trim(),
+      'x-super-code': managerCode.trim(),
+    },
+    body: JSON.stringify({
+      password: password.trim(),
+      managerCode: managerCode.trim(),
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data?.error || 'מחיקת המפתח נכשלה.', response.status);
+  }
+  return data as { ok: boolean; apiKeys: SuperAdminApiKeyItem[]; message: string };
+}
+
+export async function verifySuperAdminApiKeys(
+  password: string,
+  managerCode: string
+): Promise<{
+  ok: boolean;
+  results: VaultKeyVerificationResult[];
+  summary: VaultCapabilitiesSummary;
+}> {
+  const response = await fetch('/api/super-admin/verify-keys', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-super-password': password.trim(),
+      'x-super-code': managerCode.trim(),
+    },
+    body: JSON.stringify({
+      password: password.trim(),
+      managerCode: managerCode.trim(),
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data?.error || 'בדיקת המפתחות נכשלה.', response.status);
+  }
+  return data as {
+    ok: boolean;
+    results: VaultKeyVerificationResult[];
+    summary: VaultCapabilitiesSummary;
+  };
+}
+
+export async function createSuperAdminSystem(
+  password: string,
+  managerCode: string,
+  payload: {
+    yemotNumber: string;
+    yemotPassword?: string;
+    name?: string;
+    yemotChatExt?: string;
+    yemotAdminExt?: string;
+    dailyCallLimit?: number;
+    roleMode: 'manager_choice' | 'locked';
+    lockedRole?: RoleType;
+    lockedFields: LockableSettingKey[];
+    notes?: string;
+  }
+): Promise<{ ok: boolean; id: string; message: string }> {
+  const response = await fetch('/api/super-admin/systems', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-super-password': password.trim(),
+      'x-super-code': managerCode.trim(),
+    },
+    body: JSON.stringify({
+      password: password.trim(),
+      managerCode: managerCode.trim(),
+      ...payload,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data?.error || 'פתיחת המערכת החדשה נכשלה.', response.status);
+  }
+  return data as { ok: boolean; id: string; message: string };
+}
+
+export async function updateSuperAdminGovernance(
+  password: string,
+  managerCode: string,
+  targetId: string,
+  payload: {
+    authorized?: boolean;
+    roleMode?: 'manager_choice' | 'locked';
+    lockedRole?: RoleType;
+    lockedFields?: LockableSettingKey[];
+    notes?: string;
+    name?: string;
+    yemotPassword?: string;
+    dailyCallLimit?: number;
+  }
+): Promise<{ ok: boolean; governance: TenantGovernance; message: string }> {
+  const response = await fetch(
+    `/api/super-admin/systems/${encodeURIComponent(targetId.trim())}/governance`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-super-password': password.trim(),
+        'x-super-code': managerCode.trim(),
+      },
+      body: JSON.stringify({
+        password: password.trim(),
+        managerCode: managerCode.trim(),
+        ...payload,
+      }),
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data?.error || 'עדכון הרשאות המערכת נכשל.', response.status);
+  }
+  return data as { ok: boolean; governance: TenantGovernance; message: string };
+}
+
+export async function deleteSuperAdminSystem(
+  password: string,
+  managerCode: string,
+  targetId: string
+): Promise<{ ok: boolean; message: string }> {
+  const response = await fetch(
+    `/api/super-admin/systems/${encodeURIComponent(targetId.trim())}`,
+    {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-super-password': password.trim(),
+        'x-super-code': managerCode.trim(),
+      },
+      body: JSON.stringify({
+        password: password.trim(),
+        managerCode: managerCode.trim(),
+      }),
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data?.error || 'הסרת המערכת נכשלה.', response.status);
+  }
+  return data as { ok: boolean; message: string };
+}
+
+export async function saveSuperAdminGlobalPolicy(
+  password: string,
+  managerCode: string,
+  policy: Partial<GlobalSuperAdminPolicy>
+): Promise<{ ok: boolean; globalPolicy: GlobalSuperAdminPolicy; message: string }> {
+  const response = await fetch('/api/super-admin/global-policy', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-super-password': password.trim(),
+      'x-super-code': managerCode.trim(),
+    },
+    body: JSON.stringify({
+      password: password.trim(),
+      managerCode: managerCode.trim(),
+      ...policy,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data?.error || 'שמירת המדיניות הגלובלית נכשלה.', response.status);
+  }
+  return data as { ok: boolean; globalPolicy: GlobalSuperAdminPolicy; message: string };
+}
+
+
+
 

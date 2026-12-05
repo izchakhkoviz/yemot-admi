@@ -17,6 +17,7 @@ interface SecretsCardProps {
   tenantId: string;
   token: string;
   status: TenantStatus;
+  locked?: boolean;
   onStatusRefresh: () => Promise<void>;
   onNotify: (type: 'success' | 'error', text: string) => void;
 }
@@ -25,6 +26,7 @@ export const SecretsCard: React.FC<SecretsCardProps> = ({
   tenantId,
   token,
   status,
+  locked = false,
   onStatusRefresh,
   onNotify,
 }) => {
@@ -73,8 +75,14 @@ export const SecretsCard: React.FC<SecretsCardProps> = ({
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white">
-              פרטי גישה לימות המשיח ושירות דיוור (Brevo)
+            <h2 className="text-lg font-bold text-white flex flex-wrap items-center gap-2">
+              <span>פרטי גישה לימות המשיח ושירות דיוור (Brevo)</span>
+              {locked && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-bold">
+                  <Lock className="w-3 h-3" />
+                  נעול ע״י מנהל ראשי
+                </span>
+              )}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               הזן רק שדות שברצונך לעדכן. לאחר השמירה הסיסמאות והמפתחות מוסתרים.
@@ -84,7 +92,8 @@ export const SecretsCard: React.FC<SecretsCardProps> = ({
       </div>
 
       <form onSubmit={handleSaveSecrets} className="p-6 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <fieldset disabled={locked} className="space-y-6 disabled:opacity-65">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Yemot System Number */}
           <div className="p-4 rounded-2xl glass-subcard space-y-2.5">
             <div className="flex items-center justify-between">
@@ -255,7 +264,7 @@ export const SecretsCard: React.FC<SecretsCardProps> = ({
         <div className="flex items-center justify-end pt-2 border-t border-white/[0.06]">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || locked}
             className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white btn-glow rounded-xl disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
           >
             {saving ? (
@@ -271,6 +280,7 @@ export const SecretsCard: React.FC<SecretsCardProps> = ({
             )}
           </button>
         </div>
+        </fieldset>
       </form>
     </section>
   );

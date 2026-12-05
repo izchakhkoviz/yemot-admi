@@ -10,8 +10,8 @@
     "lastCallDay": "2026-11-19",
     "yemotChatExt": "1",
     "yemotAdminExt": "2",
-    "yemotSyncedAt": "2026-11-26T08:24:43.600Z",
-    "updatedAt": "2026-11-26T08:24:43.601Z",
+    "yemotSyncedAt": "2026-12-03T14:10:44.820Z",
+    "updatedAt": "2026-12-04T00:22:43.347Z",
     "config": {
       "enabled": true,
       "role": "free_chat",
@@ -25,7 +25,8 @@
       "voice": {
         "provider": "google",
         "name": "he-IL-Chirp3-HD-Iapetus",
-        "speakingRate": 1
+        "speakingRate": 1,
+        "expressiveness": "natural"
       },
       "greeting": "שלום, אני רובי בוט, במה תרצה שנעסוק היום?",
       "goodbye": "תודה רבה ולהתראות.",
@@ -80,16 +81,21 @@
       "tools": {
         "email": true,
         "fax": false,
-        "images": true
+        "images": true,
+        "songs": true,
+        "videos": true,
+        "documents": true
       },
       "maxMinutes": 10,
       "useNikud": false,
       "yemotChatExt": "1",
       "yemotAdminExt": "2",
       "notificationEmail": "",
+      "ownerPhones": [],
       "autoSyncYemot": false,
       "handsFreeMode": true,
       "handsFreeAutoStopSec": 6,
+      "instantBargeIn": true,
       "roleParams": {
         "receptionist": {
           "ownerName": "",
@@ -122,6 +128,24 @@
           "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
           "contentFilterLevel": "strict_kosher",
           "conversationMode": "warm_friend"
+        },
+        "voice_collector": {
+          "documentType": "newsletter",
+          "outputFormat": "pdf",
+          "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+          "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+          "documentTitlePrefix": "עלון ועדכוני המערכת",
+          "afterRecordAction": "hangup",
+          "returnToExt": "/",
+          "recordMaxSec": 180,
+          "recipientEmails": [],
+          "clearAfterPublish": false,
+          "scheduleEnabled": false,
+          "scheduleFrequency": "weekly",
+          "scheduleDayOfWeek": 5,
+          "scheduleDayOfMonth": 1,
+          "scheduleTime": "09:00",
+          "lastScheduledSentAt": ""
         }
       }
     },
@@ -139,7 +163,8 @@
         "voice": {
           "provider": "google",
           "name": "he-IL-Chirp3-HD-Iapetus",
-          "speakingRate": 1
+          "speakingRate": 1,
+          "expressiveness": "natural"
         },
         "greeting": "שלום, אני רובי בוט, במה תרצה שנעסוק היום?",
         "goodbye": "תודה רבה ולהתראות.",
@@ -194,16 +219,21 @@
         "tools": {
           "email": true,
           "fax": false,
-          "images": true
+          "images": true,
+          "songs": true,
+          "videos": true,
+          "documents": true
         },
         "maxMinutes": 10,
         "useNikud": false,
         "yemotChatExt": "1",
         "yemotAdminExt": "2",
         "notificationEmail": "",
+        "ownerPhones": [],
         "autoSyncYemot": false,
         "handsFreeMode": true,
         "handsFreeAutoStopSec": 6,
+        "instantBargeIn": true,
         "roleParams": {
           "receptionist": {
             "ownerName": "",
@@ -236,6 +266,24 @@
             "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
             "contentFilterLevel": "strict_kosher",
             "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
           }
         }
       }
@@ -282,6 +330,16 @@
         ]
       }
     },
+    "apiLinkSecret": "8022a24d8f3292f11fd7f62b",
+    "governance": {
+      "authorized": true,
+      "roleMode": "manager_choice",
+      "lockedFields": [],
+      "notes": ""
+    },
+    "inquiries": [],
+    "collectedRecordings": [],
+    "publications": [],
     "yemotPassword": "317304103"
   },
   "0772222672": {
@@ -295,8 +353,8 @@
     "lastCallDay": "2026-11-18",
     "yemotChatExt": "2",
     "yemotAdminExt": "3",
-    "yemotSyncedAt": "2026-11-26T08:24:44.810Z",
-    "updatedAt": "2026-11-26T08:24:44.811Z",
+    "yemotSyncedAt": "2026-11-26T23:02:49.249Z",
+    "updatedAt": "2026-11-27T09:57:46.584Z",
     "config": {
       "enabled": true,
       "role": "free_chat",
@@ -309,8 +367,9 @@
       "style": "warm",
       "voice": {
         "provider": "google",
-        "name": "he-IL-Chirp3-HD-Schedar",
-        "speakingRate": 1
+        "name": "he-IL-Chirp3-HD-Rasalgethi",
+        "speakingRate": 1,
+        "expressiveness": "natural"
       },
       "greeting": "שלום, אני רובי, במה אפשר לעזור?",
       "goodbye": "תודה רבה ולהתראות.",
@@ -365,16 +424,21 @@
       "tools": {
         "email": true,
         "fax": false,
-        "images": true
+        "images": true,
+        "songs": true,
+        "videos": true,
+        "documents": true
       },
       "maxMinutes": 10,
       "useNikud": true,
       "yemotChatExt": "2",
       "yemotAdminExt": "3",
       "notificationEmail": "",
+      "ownerPhones": [],
       "autoSyncYemot": false,
       "handsFreeMode": true,
       "handsFreeAutoStopSec": 6,
+      "instantBargeIn": true,
       "roleParams": {
         "receptionist": {
           "ownerName": "",
@@ -407,6 +471,24 @@
           "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
           "contentFilterLevel": "strict_kosher",
           "conversationMode": "warm_friend"
+        },
+        "voice_collector": {
+          "documentType": "newsletter",
+          "outputFormat": "pdf",
+          "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+          "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+          "documentTitlePrefix": "עלון ועדכוני המערכת",
+          "afterRecordAction": "hangup",
+          "returnToExt": "/",
+          "recordMaxSec": 180,
+          "recipientEmails": [],
+          "clearAfterPublish": false,
+          "scheduleEnabled": false,
+          "scheduleFrequency": "weekly",
+          "scheduleDayOfWeek": 5,
+          "scheduleDayOfMonth": 1,
+          "scheduleTime": "09:00",
+          "lastScheduledSentAt": ""
         }
       }
     },
@@ -423,8 +505,9 @@
         "style": "warm",
         "voice": {
           "provider": "google",
-          "name": "he-IL-Chirp3-HD-Schedar",
-          "speakingRate": 1
+          "name": "he-IL-Chirp3-HD-Rasalgethi",
+          "speakingRate": 1,
+          "expressiveness": "natural"
         },
         "greeting": "שלום, אני רובי, במה אפשר לעזור?",
         "goodbye": "תודה רבה ולהתראות.",
@@ -479,16 +562,21 @@
         "tools": {
           "email": true,
           "fax": false,
-          "images": true
+          "images": true,
+          "songs": true,
+          "videos": true,
+          "documents": true
         },
         "maxMinutes": 10,
         "useNikud": true,
         "yemotChatExt": "2",
         "yemotAdminExt": "3",
         "notificationEmail": "",
+        "ownerPhones": [],
         "autoSyncYemot": false,
         "handsFreeMode": true,
         "handsFreeAutoStopSec": 6,
+        "instantBargeIn": true,
         "roleParams": {
           "receptionist": {
             "ownerName": "",
@@ -521,6 +609,24 @@
             "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
             "contentFilterLevel": "strict_kosher",
             "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
           }
         }
       }
@@ -584,14 +690,6 @@
           ]
         },
         {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אה, אני מבין שאתה שואל אם אני יכול ליצור או להראות תמונות. אז ככה, אני בעיקר מדבר איתך, אין לי כאן מסך להציג תמונות, אבל יש לי דמיון די מפותח! אם תתאר לי משהו במילים, אני יכול לצייר לך את זה פה בראש. מה חשבת לראות?"
-            }
-          ]
-        },
-        {
           "role": "user",
           "parts": [
             {
@@ -600,26 +698,10 @@
           ]
         },
         {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אה, הבנתי אותך. הקטע הוא שאני מדבר איתך עכשיו בשיחת טלפון קולית, ואין לי אפשרות לשלוח מיילים או קבצים. אבל תגיד, איזה סוג של תמונה היית רוצה לראות? אולי אוכל לתאר לך אותה במילים בצורה כל כך מוחשית שפשוט תראה אותה בעיני הרוח."
-            }
-          ]
-        },
-        {
           "role": "user",
           "parts": [
             {
               "text": "אתה יכול יש לנו מיילים, אני יודע."
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אני מבין למה אתה מתכוון, אבל המערכת שלנו פה בשיחה בנויה רק לדיבור קולי ולא לשליחת מיילים. אז אם יש נושא מסוים שהתמונה עליו, אתה מוזמן לספר לי ואני אצייר לך אותו במילים. מה היית רוצה שאנצייר?"
             }
           ]
         },
@@ -668,6 +750,22 @@
           "parts": [
             {
               "text": "אה, הבנתי עכשיו, פנית אליהם במייל בקשר לפגישה. רק שים לב שאני רובי, עוזר קולי שפה איתך בטלפון, ואני לא קשור לחברת לחם מייל. אז לשלוח לך לכאן מיילים אני לצערי לא יכול. אבל אם יש משהו שאנחנו יכולים לפתור או לדבר עליו ממש כאן בשיחה, אני לגמרי איתך."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "שלום מה החדשות עכשיו באיראן"
+            }
+          ]
+        },
+        {
+          "role": "model",
+          "parts": [
+            {
+              "text": "אוי, שלומך! 🌍 מה דעתך לחקור קצת את החדשות האחרונות באיראן? אחרונה שקשית דאגה גדולה עם התכנית האחרונה של המדיניות הגזענית או המצב הכלכלי, או שיש לך סקרנות רקע של תזכורת על החדשות החזקות? לומדים כאן תוך כדי שיחה, תן לי לדעת מה תעניין אותך קודם—מוות תקציב, שינויי פוליטית, או אולי חידושים בחיי יומיומי?"
             }
           ]
         }
@@ -751,14 +849,6 @@
             ]
           },
           {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אה, אני מבין שאתה שואל אם אני יכול ליצור או להראות תמונות. אז ככה, אני בעיקר מדבר איתך, אין לי כאן מסך להציג תמונות, אבל יש לי דמיון די מפותח! אם תתאר לי משהו במילים, אני יכול לצייר לך את זה פה בראש. מה חשבת לראות?"
-              }
-            ]
-          },
-          {
             "role": "user",
             "parts": [
               {
@@ -767,26 +857,10 @@
             ]
           },
           {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אה, הבנתי אותך. הקטע הוא שאני מדבר איתך עכשיו בשיחת טלפון קולית, ואין לי אפשרות לשלוח מיילים או קבצים. אבל תגיד, איזה סוג של תמונה היית רוצה לראות? אולי אוכל לתאר לך אותה במילים בצורה כל כך מוחשית שפשוט תראה אותה בעיני הרוח."
-              }
-            ]
-          },
-          {
             "role": "user",
             "parts": [
               {
                 "text": "אתה יכול יש לנו מיילים, אני יודע."
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אני מבין למה אתה מתכוון, אבל המערכת שלנו פה בשיחה בנויה רק לדיבור קולי ולא לשליחת מיילים. אז אם יש נושא מסוים שהתמונה עליו, אתה מוזמן לספר לי ואני אצייר לך אותו במילים. מה היית רוצה שאנצייר?"
               }
             ]
           },
@@ -837,6 +911,22 @@
                 "text": "אה, הבנתי עכשיו, פנית אליהם במייל בקשר לפגישה. רק שים לב שאני רובי, עוזר קולי שפה איתך בטלפון, ואני לא קשור לחברת לחם מייל. אז לשלוח לך לכאן מיילים אני לצערי לא יכול. אבל אם יש משהו שאנחנו יכולים לפתור או לדבר עליו ממש כאן בשיחה, אני לגמרי איתך."
               }
             ]
+          },
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "שלום מה החדשות עכשיו באיראן"
+              }
+            ]
+          },
+          {
+            "role": "model",
+            "parts": [
+              {
+                "text": "אוי, שלומך! 🌍 מה דעתך לחקור קצת את החדשות האחרונות באיראן? אחרונה שקשית דאגה גדולה עם התכנית האחרונה של המדיניות הגזענית או המצב הכלכלי, או שיש לך סקרנות רקע של תזכורת על החדשות החזקות? לומדים כאן תוך כדי שיחה, תן לי לדעת מה תעניין אותך קודם—מוות תקציב, שינויי פוליטית, או אולי חידושים בחיי יומיומי?"
+              }
+            ]
           }
         ],
         "0529998877": [
@@ -879,6 +969,16 @@
         ]
       }
     },
+    "apiLinkSecret": "173e1cf3fe2d56093ddff80f",
+    "governance": {
+      "authorized": true,
+      "roleMode": "manager_choice",
+      "lockedFields": [],
+      "notes": ""
+    },
+    "inquiries": [],
+    "collectedRecordings": [],
+    "publications": [],
     "yemotPassword": "317304103"
   },
   "0772610845": {
@@ -888,32 +988,31 @@
     "tokenHash": "213d37b8634f493169e3bd733e2467c4a5c772761b570b2806e4b0d94e3c6260",
     "yemotNumber": "0772610845",
     "dailyCallLimit": 200,
-    "callsToday": 2,
-    "lastCallDay": "2026-11-24",
+    "callsToday": 1,
+    "lastCallDay": "2026-12-01",
     "yemotChatExt": "root",
     "yemotAdminExt": "2",
-    "yemotSyncedAt": "2026-11-26T08:24:46.010Z",
-    "updatedAt": "2026-11-26T08:24:46.011Z",
+    "yemotSyncedAt": "2026-12-02T18:47:19.226Z",
+    "updatedAt": "2026-12-04T00:22:49.288Z",
     "config": {
       "enabled": true,
-      "role": "receptionist",
+      "role": "sales",
       "businessName": "M-1000",
       "businessInfo": "",
       "customInstructions": "",
       "topicsMode": "allowed",
       "topics": [
-        "רק מה שמזכיר אנושי היה משוחח עם לקוחות, טכני בלבד, בלי שאלות או תשובות שלא קשורות ישירות לעסק.",
-        "יצירת תמונות סרטונים שירים קבצים וכדומה ללקוח, אסורה בהחלט! כי אתה רק מזכיר של החברה  וכביכול אין לך בכלל אפשרות ליצור את הדברים האלו!",
-        "דיבור שיחת חולין, כגון חדשות פוליטיקה, וכל דבר שאינו קשור לחברה, ולעבודתך בתור מזכיר, אסורה בהחלט! כי אתה סך הכל מזכיר!"
+        "רק מה שהציג אנושי היה משוחח עם לקוח, רק מה שנוגע לעסק ולשרותים שאנחנו מספקים, כלומר למערכות החכמות שלנו."
       ],
       "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
       "style": "formal",
       "voice": {
         "provider": "google",
-        "name": "he-IL-Chirp3-HD-Sadachbia",
-        "speakingRate": 1.15
+        "name": "he-IL-Chirp3-HD-Orus",
+        "speakingRate": 1.05,
+        "expressiveness": "natural"
       },
-      "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
+      "greeting": "שלום, אני רובי, הנציג הווירטואלי של טל-בוט, ניתן לברר אצלי על פונקציות המודלים השונים, על מחירים לשאלות נפוצות. אשמח אם תלחצו על סולמית בסוף דיבורכם, זה עוזר לי לדעת מתי לענות. אז במה אני יכול לעזור?",
       "goodbye": "תודה רבה ולהתראות.",
       "consentMessage": "",
       "access": {
@@ -921,7 +1020,7 @@
         "numbers": []
       },
       "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
-      "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+      "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות",
       "schedule": {
         "enabled": false,
         "tz": "Asia/Jerusalem",
@@ -966,16 +1065,21 @@
       "tools": {
         "email": true,
         "fax": false,
-        "images": false
+        "images": false,
+        "songs": true,
+        "videos": true,
+        "documents": true
       },
       "maxMinutes": 15,
       "useNikud": true,
       "yemotChatExt": "root",
       "yemotAdminExt": "2",
-      "notificationEmail": "",
+      "notificationEmail": "izmmlf@gmail.com",
+      "ownerPhones": [],
       "autoSyncYemot": false,
       "handsFreeMode": true,
       "handsFreeAutoStopSec": 4,
+      "instantBargeIn": true,
       "roleParams": {
         "receptionist": {
           "ownerName": "משה לייב פרידמן",
@@ -987,9 +1091,9 @@
           "sendSummaryNote": true
         },
         "sales": {
-          "productsCatalog": "",
+          "productsCatalog": "מחיר מודל הסינון הוא שלושים שקלים לחודש.nהמחיר מודל הצ'אט החכם הוא חמישים שקלים לחודש.n",
           "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
-          "currentPromo": "",
+          "currentPromo": "לנרשמים בימים הקרובים, המחיר יהיה שלושים שקלים במקום חמישים שקלים על מודל הצ'אט החכם.nועל מודל הסינון המחיר יהיה עשרים שקלים במקום שלושים.",
           "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
           "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
           "persuasionStyle": "charismatic"
@@ -1008,38 +1112,55 @@
           "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
           "contentFilterLevel": "strict_kosher",
           "conversationMode": "warm_friend"
+        },
+        "voice_collector": {
+          "documentType": "newsletter",
+          "outputFormat": "pdf",
+          "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+          "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+          "documentTitlePrefix": "עלון ועדכוני המערכת",
+          "afterRecordAction": "hangup",
+          "returnToExt": "/",
+          "recordMaxSec": 180,
+          "recipientEmails": [],
+          "clearAfterPublish": false,
+          "scheduleEnabled": false,
+          "scheduleFrequency": "weekly",
+          "scheduleDayOfWeek": 5,
+          "scheduleDayOfMonth": 1,
+          "scheduleTime": "09:00",
+          "lastScheduledSentAt": ""
         }
       }
     },
     "extensions": {
-      "root": {
+      "1": {
         "enabled": true,
         "role": "receptionist",
         "businessName": "M-1000",
         "businessInfo": "",
-        "customInstructions": "",
+        "customInstructions": "אתה מתנהג כמו מזכיר אנושי מקבל את הפניות שואל פרטים טלפון שם פרטי הפנייה רמת הדחיפות וכל מה שצריך אתה מדבר כמו מזכיר אנושי לכל דבר זאת אומרת אתה לא חוזר סתם על מילים פעמיים לא מוסר מידע שאתה לא צריך למסור",
         "topicsMode": "allowed",
         "topics": [
-          "רק מה שמזכיר אנושי היה משוחח עם לקוחות, טכני בלבד, בלי שאלות או תשובות שלא קשורות ישירות לעסק.",
-          "יצירת תמונות סרטונים שירים קבצים וכדומה ללקוח, אסורה בהחלט! כי אתה רק מזכיר של החברה  וכביכול אין לך בכלל אפשרות ליצור את הדברים האלו!",
-          "דיבור שיחת חולין, כגון חדשות פוליטיקה, וכל דבר שאינו קשור לחברה, ולעבודתך בתור מזכיר, אסורה בהחלט! כי אתה סך הכל מזכיר!"
+          "רק מה שמזכיר אנושי היה משוחח עם לקוח, רקכמו מזכיר אנושי. לא על שום דבר מעבר, ובטח לא שיחה בעלת אופי חברי, ובטח לא שיחה על דברים שונים כגון יצירת תמונה שירים סרטונים קבצים וכדומה...."
         ],
         "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
         "style": "formal",
         "voice": {
           "provider": "google",
-          "name": "he-IL-Chirp3-HD-Sadachbia",
-          "speakingRate": 1.15
+          "name": "he-IL-Chirp3-HD-Gacrux",
+          "speakingRate": 1.05,
+          "expressiveness": "natural"
         },
-        "greeting": "שלום, אני רובי, המזכיר האישי של משה לייב, במה אפשר לעזור?",
+        "greeting": "שלום מדברת טל, המזכירה הוירטואלית של משה פרידמן, מה למסור למשה?",
         "goodbye": "תודה רבה ולהתראות.",
-        "consentMessage": "",
+        "consentMessage": "הינכה מועבר לנציגה רובוטית, בסיום דיבורכה  לחץ על סולמית.",
         "access": {
           "mode": "all",
           "numbers": []
         },
         "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
-        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות",
         "schedule": {
           "enabled": false,
           "tz": "Asia/Jerusalem",
@@ -1084,30 +1205,37 @@
         "tools": {
           "email": true,
           "fax": false,
-          "images": false
+          "images": false,
+          "songs": false,
+          "videos": false,
+          "documents": false
         },
         "maxMinutes": 15,
         "useNikud": true,
-        "yemotChatExt": "root",
+        "yemotChatExt": "1",
         "yemotAdminExt": "2",
-        "notificationEmail": "",
+        "notificationEmail": "izmmlf@gmail.com",
+        "ownerPhones": [
+          "0533155447"
+        ],
         "autoSyncYemot": false,
         "handsFreeMode": true,
-        "handsFreeAutoStopSec": 4,
+        "handsFreeAutoStopSec": 1,
+        "instantBargeIn": true,
         "roleParams": {
           "receptionist": {
             "ownerName": "משה לייב פרידמן",
             "ownerTitle": "מנהל כללי",
             "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
             "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
-            "faqAnswers": "izmmlf@gmail.com",
+            "faqAnswers": "",
             "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
             "sendSummaryNote": true
           },
           "sales": {
-            "productsCatalog": "",
+            "productsCatalog": "מחיר מודל הסינון הוא שלושים שקלים לחודש.nהמחיר מודל הצ'אט החכם הוא חמישים שקלים לחודש.n",
             "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
-            "currentPromo": "",
+            "currentPromo": "לנרשמים בימים הקרובים, המחיר יהיה שלושים שקלים במקום חמישים שקלים על מודל הצ'אט החכם.nועל מודל הסינון המחיר יהיה עשרים שקלים במקום שלושים.",
             "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
             "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
             "persuasionStyle": "charismatic"
@@ -1126,307 +1254,450 @@
             "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
             "contentFilterLevel": "strict_kosher",
             "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
+          }
+        }
+      },
+      "3": {
+        "enabled": true,
+        "role": "receptionist",
+        "businessName": "M-1000",
+        "businessInfo": "",
+        "customInstructions": "אתה מתנהג כמו מזכיר אנושי מקבל את הפניות שואל פרטים טלפון שם פרטי הפנייה רמת הדחיפות וכל מה שצריך אתה מדבר כמו מזכיר אנושי לכל דבר זאת אומרת אתה לא חוזר סתם על מילים פעמיים לא מוסר מידע שאתה לא צריך למסור",
+        "topicsMode": "allowed",
+        "topics": [
+          "רק מה שמזכיר אנושי היה משוחח עם לקוח, רקכמו מזכיר אנושי. לא על שום דבר מעבר, ובטח לא שיחה בעלת אופי חברי, ובטח לא שיחה על דברים שונים כגון יצירת תמונה שירים סרטונים קבצים וכדומה...."
+        ],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "formal",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Chirp3-HD-Gacrux",
+          "speakingRate": 1.05,
+          "expressiveness": "natural"
+        },
+        "greeting": "שלום מדברת טל, המזכירה הוירטואלית של משה פרידמן, מה למסור למשה?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "הינכה מועבר לנציגה רובוטית, בסיום דיבורכה  לחץ על סולמית.",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": false,
+          "songs": false,
+          "videos": false,
+          "documents": false
+        },
+        "maxMinutes": 15,
+        "useNikud": true,
+        "yemotChatExt": "3",
+        "yemotAdminExt": "2",
+        "notificationEmail": "izmmlf@gmail.com",
+        "ownerPhones": [
+          "0533155447"
+        ],
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 1,
+        "instantBargeIn": true,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "משה לייב פרידמן",
+            "ownerTitle": "מנהל כללי",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "מחיר מודל הסינון הוא שלושים שקלים לחודש.nהמחיר מודל הצ'אט החכם הוא חמישים שקלים לחודש.n",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "לנרשמים בימים הקרובים, המחיר יהיה שלושים שקלים במקום חמישים שקלים על מודל הצ'אט החכם.nועל מודל הסינון המחיר יהיה עשרים שקלים במקום שלושים.",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "practical"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
+          }
+        }
+      },
+      "6": {
+        "enabled": true,
+        "role": "sales",
+        "businessName": "M-1000",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "allowed",
+        "topics": [
+          "רק מה שהציג אנושי היה משוחח עם לקוח, רק מה שנוגע לעסק ולשרותים שאנחנו מספקים, כלומר למערכות החכמות שלנו."
+        ],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "formal",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Chirp3-HD-Orus",
+          "speakingRate": 1.05,
+          "expressiveness": "natural"
+        },
+        "greeting": "שלום, אני רובי, הנציג הווירטואלי של טל-בוט, ניתן לברר אצלי על פונקציות המודלים השונים, על מחירים לשאלות נפוצות. אשמח אם תלחצו על סולמית בסוף דיבורכם, זה עוזר לי לדעת מתי לענות. אז במה אני יכול לעזור?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": false,
+          "songs": true,
+          "videos": true,
+          "documents": true
+        },
+        "maxMinutes": 15,
+        "useNikud": true,
+        "yemotChatExt": "6",
+        "yemotAdminExt": "2",
+        "notificationEmail": "izmmlf@gmail.com",
+        "ownerPhones": [],
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 4,
+        "instantBargeIn": true,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "משה לייב פרידמן",
+            "ownerTitle": "מנהל כללי",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "izmmlf@gmail.com",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "מחיר מודל הסינון הוא שלושים שקלים לחודש.nהמחיר מודל הצ'אט החכם הוא חמישים שקלים לחודש.n",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "לנרשמים בימים הקרובים, המחיר יהיה שלושים שקלים במקום חמישים שקלים על מודל הצ'אט החכם.nועל מודל הסינון המחיר יהיה עשרים שקלים במקום שלושים.",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "practical"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
+          }
+        }
+      },
+      "root": {
+        "enabled": true,
+        "role": "sales",
+        "businessName": "M-1000",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "allowed",
+        "topics": [
+          "רק מה שהציג אנושי היה משוחח עם לקוח, רק מה שנוגע לעסק ולשרותים שאנחנו מספקים, כלומר למערכות החכמות שלנו."
+        ],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "formal",
+        "voice": {
+          "provider": "google",
+          "name": "he-IL-Chirp3-HD-Orus",
+          "speakingRate": 1.05,
+          "expressiveness": "natural"
+        },
+        "greeting": "שלום, אני רובי, הנציג הווירטואלי של טל-בוט, ניתן לברר אצלי על פונקציות המודלים השונים, על מחירים לשאלות נפוצות. אשמח אם תלחצו על סולמית בסוף דיבורכם, זה עוזר לי לדעת מתי לענות. אז במה אני יכול לעזור?",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": false,
+          "songs": true,
+          "videos": true,
+          "documents": true
+        },
+        "maxMinutes": 15,
+        "useNikud": true,
+        "yemotChatExt": "root",
+        "yemotAdminExt": "2",
+        "notificationEmail": "izmmlf@gmail.com",
+        "ownerPhones": [],
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 4,
+        "instantBargeIn": true,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "משה לייב פרידמן",
+            "ownerTitle": "מנהל כללי",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "שם מלא, מספר טלפון לחזרה, סיבת הפנייה ומידת הדחיפות",
+            "faqAnswers": "izmmlf@gmail.com",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "מחיר מודל הסינון הוא שלושים שקלים לחודש.nהמחיר מודל הצ'אט החכם הוא חמישים שקלים לחודש.n",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "לנרשמים בימים הקרובים, המחיר יהיה שלושים שקלים במקום חמישים שקלים על מודל הצ'אט החכם.nועל מודל הסינון המחיר יהיה עשרים שקלים במקום שלושים.",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "practical"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
           }
         }
       }
     },
-    "memory": {
-      "0533155447": [
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "שלום אתה שומע אותי עכשיו"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "תמסור לו שיצחק חיפש אותו בסדר"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "אני אומר שיצחק חיפש אותו בסדר"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "הביטוי דיעבד ישבתי בדוא... \n\nשֶׁלּוּ?\n\nבְּכוֹל מַהֵּ הוּא?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "אני לא שומע אותך טוב אתה לא מדבר ברור"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "אם אתה שומע אותי תגיד לי קוקוריקו"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "מה השעה עכשיו"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "סליחה, בנושא הזה איני מוסמך לספק מידע. אפשר לעזור במשהו אחר?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "ERROR_SR"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "מה נשמע"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "הי, מה נשמע אצלך? איך עבר היום?"
-            }
-          ]
-        },
-        {
-          "role": "user",
-          "parts": [
-            {
-              "text": "ERROR_SR"
-            }
-          ]
-        },
-        {
-          "role": "model",
-          "parts": [
-            {
-              "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-            }
-          ]
-        }
-      ]
-    },
+    "memory": {},
     "extensionMemories": {
-      "1": {
-        "0533155447": [
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "שלום אתה שומע אותי עכשיו"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "תמסור לו שיצחק חיפש אותו בסדר"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "אני אומר שיצחק חיפש אותו בסדר"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "הביטוי דיעבד ישבתי בדוא... \n\nשֶׁלּוּ?\n\nבְּכוֹל מַהֵּ הוּא?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "אני לא שומע אותך טוב אתה לא מדבר ברור"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "אם אתה שומע אותי תגיד לי קוקוריקו"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "מה השעה עכשיו"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "סליחה, בנושא הזה איני מוסמך לספק מידע. אפשר לעזור במשהו אחר?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "ERROR_SR"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "מה נשמע"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "הי, מה נשמע אצלך? איך עבר היום?"
-              }
-            ]
-          },
-          {
-            "role": "user",
-            "parts": [
-              {
-                "text": "ERROR_SR"
-              }
-            ]
-          },
-          {
-            "role": "model",
-            "parts": [
-              {
-                "text": "אני שומע אותך, איך עוד אפשר לעזור?"
-              }
-            ]
-          }
-        ]
-      },
+      "1": {},
       "3": {
         "0533155447": [
           {
@@ -1725,6 +1996,29 @@
       },
       "root": {}
     },
+    "apiLinkSecret": "0123dfd8c24aeb1c7fba35c0",
+    "governance": {
+      "authorized": true,
+      "roleMode": "manager_choice",
+      "lockedFields": [],
+      "notes": ""
+    },
+    "inquiries": [
+      {
+        "id": "inq_1796164802648_388",
+        "ext": "1",
+        "callerPhone": "0583229299",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0583229299)",
+        "summary": "שניה מה קורה",
+        "transcript": "שניה מה קורה",
+        "urgency": "רגילה",
+        "createdAt": "2026-12-01T22:40:02.648Z",
+        "emailSent": true
+      }
+    ],
+    "collectedRecordings": [],
+    "publications": [],
     "yemotPassword": "317304103"
   },
   "0772636908": {
@@ -1735,12 +2029,12 @@
     "yemotNumber": "0772636908",
     "yemotPassword": "112233",
     "dailyCallLimit": 200,
-    "callsToday": 0,
-    "lastCallDay": "2026-11-23",
+    "callsToday": 2,
+    "lastCallDay": "2026-12-03",
     "yemotChatExt": "1",
     "yemotAdminExt": "2",
-    "yemotSyncedAt": "2026-11-26T08:24:47.252Z",
-    "updatedAt": "2026-11-26T08:24:47.253Z",
+    "yemotSyncedAt": "2026-11-29T05:09:57.826Z",
+    "updatedAt": "2026-12-04T00:22:51.572Z",
     "config": {
       "enabled": true,
       "role": "receptionist",
@@ -1752,13 +2046,14 @@
         "רק טכני, כמו מזכיר אנושי, ולא שום דבר מעבר לזה. רק מה שקשור ישירות לתפקיד שלך."
       ],
       "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
-      "style": "formal",
+      "style": "humorous",
       "voice": {
         "provider": "google",
-        "name": "he-IL-Chirp3-HD-Orus",
-        "speakingRate": 1.1
+        "name": "he-IL-ElevenLabs-Matilda",
+        "speakingRate": 1,
+        "expressiveness": "broadcast"
       },
-      "greeting": "שלום, מדבר המזכיר האישי של מנחם, מנחם אינו זמין כרגע, תרצו למסור לו משהו?",
+      "greeting": "שלום מדברת מאיה המזכירה האישית של מנחם הבוס, מנחם לא יכול לענות כרגע, ניתן להשאיר לו הודעה ולאחר מכן להקיש סולמית ואני אמסור לו אותה.",
       "goodbye": "תודה רבה ולהתראות.",
       "consentMessage": "",
       "access": {
@@ -1811,16 +2106,23 @@
       "tools": {
         "email": true,
         "fax": false,
-        "images": false
+        "images": false,
+        "songs": false,
+        "videos": false,
+        "documents": false
       },
       "maxMinutes": 15,
       "useNikud": true,
       "yemotChatExt": "1",
       "yemotAdminExt": "2",
       "notificationEmail": "mmg@adag.co.il",
+      "ownerPhones": [
+        "0548546755"
+      ],
       "autoSyncYemot": false,
       "handsFreeMode": true,
-      "handsFreeAutoStopSec": 4,
+      "handsFreeAutoStopSec": 1,
+      "instantBargeIn": true,
       "roleParams": {
         "receptionist": {
           "ownerName": "מנחם גלקופף",
@@ -1853,6 +2155,24 @@
           "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
           "contentFilterLevel": "strict_kosher",
           "conversationMode": "warm_friend"
+        },
+        "voice_collector": {
+          "documentType": "newsletter",
+          "outputFormat": "pdf",
+          "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+          "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+          "documentTitlePrefix": "עלון ועדכוני המערכת",
+          "afterRecordAction": "hangup",
+          "returnToExt": "/",
+          "recordMaxSec": 180,
+          "recipientEmails": [],
+          "clearAfterPublish": false,
+          "scheduleEnabled": false,
+          "scheduleFrequency": "weekly",
+          "scheduleDayOfWeek": 5,
+          "scheduleDayOfMonth": 1,
+          "scheduleTime": "09:00",
+          "lastScheduledSentAt": ""
         }
       }
     },
@@ -1868,13 +2188,14 @@
           "רק טכני, כמו מזכיר אנושי, ולא שום דבר מעבר לזה. רק מה שקשור ישירות לתפקיד שלך."
         ],
         "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
-        "style": "formal",
+        "style": "humorous",
         "voice": {
           "provider": "google",
-          "name": "he-IL-Chirp3-HD-Orus",
-          "speakingRate": 1.1
+          "name": "he-IL-ElevenLabs-Matilda",
+          "speakingRate": 1,
+          "expressiveness": "broadcast"
         },
-        "greeting": "שלום, מדבר המזכיר האישי של מנחם, מנחם אינו זמין כרגע, תרצו למסור לו משהו?",
+        "greeting": "שלום מדברת מאיה המזכירה האישית של מנחם הבוס, מנחם לא יכול לענות כרגע, ניתן להשאיר לו הודעה ולאחר מכן להקיש סולמית ואני אמסור לו אותה.",
         "goodbye": "תודה רבה ולהתראות.",
         "consentMessage": "",
         "access": {
@@ -1927,16 +2248,23 @@
         "tools": {
           "email": true,
           "fax": false,
-          "images": false
+          "images": false,
+          "songs": false,
+          "videos": false,
+          "documents": false
         },
         "maxMinutes": 15,
         "useNikud": true,
         "yemotChatExt": "1",
         "yemotAdminExt": "2",
         "notificationEmail": "mmg@adag.co.il",
+        "ownerPhones": [
+          "0548546755"
+        ],
         "autoSyncYemot": false,
         "handsFreeMode": true,
-        "handsFreeAutoStopSec": 4,
+        "handsFreeAutoStopSec": 1,
+        "instantBargeIn": true,
         "roleParams": {
           "receptionist": {
             "ownerName": "מנחם גלקופף",
@@ -1969,6 +2297,24 @@
             "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
             "contentFilterLevel": "strict_kosher",
             "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
           }
         }
       }
@@ -1976,6 +2322,695 @@
     "memory": {},
     "extensionMemories": {
       "1": {}
-    }
+    },
+    "apiLinkSecret": "dfe25092a7051a024f6f5184",
+    "governance": {
+      "authorized": true,
+      "roleMode": "manager_choice",
+      "lockedFields": [],
+      "notes": ""
+    },
+    "inquiries": [
+      {
+        "id": "inq_1796309890770_426",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "תמצאו להשכתובת של האתר זה yemotbot.ai.studio | כן אני אומר שהוא ביקש ממני לברר לו את הכתובת של האתר אז תגידי לו שהכתובת של האתר זה בעצם botymot.ai.studio זאת אומרת botyemot.ai.studio",
+        "transcript": "כן אני אומר שהוא ביקש ממני לברר לו את הכתובת של האתר אז תגידי לו שהכתובת של האתר זה בעצם botymot.ai.studio זאת אומרת botyemot.ai.studio",
+        "urgency": "רגילה",
+        "createdAt": "2026-12-03T14:58:10.770Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1796309853252_722",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "תמצאו להשכתובת של האתר זה yemotbot.ai.studio",
+        "transcript": "תמצאו להשכתובת של האתר זה yemotbot.ai.studio",
+        "urgency": "רגילה",
+        "createdAt": "2026-12-03T14:57:33.252Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1796308089741_21",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "שלום, את יכולה למסור לאולי... רגע, קודם, מה מנחם עושה ביום יום? את יכולה לענות לי?",
+        "transcript": "שלום, את יכולה למסור לאולי... רגע, קודם, מה מנחם עושה ביום יום? את יכולה לענות לי?",
+        "urgency": "רגילה",
+        "createdAt": "2026-12-03T14:28:09.741Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1796238619859_271",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "תמצרי לו שפרידמן חיפש אותו בסדר. | מה? | נכתה תודה | כל טוב, תודה רבה על השירות",
+        "transcript": "כל טוב, תודה רבה על השירות",
+        "urgency": "רגילה",
+        "createdAt": "2026-12-02T19:10:19.859Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1796238591147_565",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "תמצרי לו שפרידמן חיפש אותו בסדר. | מה? | נכתה תודה",
+        "transcript": "נכתה תודה",
+        "urgency": "רגילה",
+        "createdAt": "2026-12-02T19:09:51.147Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1796238519442_222",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "תמצרי לו שפרידמן חיפש אותו בסדר.",
+        "transcript": "תמצרי לו שפרידמן חיפש אותו בסדר.",
+        "urgency": "רגילה",
+        "createdAt": "2026-12-02T19:08:39.442Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795979726186_375",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "שלום, תמסרי למנחה אמש שנכנס סכום כסף בשביל הקרדיטים. תמסרי לו את זה גם במייל וגם תשאירי לו כאן במערכת בקשת תודה. תודה. | ביי ביי.",
+        "transcript": "ביי ביי.",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-29T19:15:26.186Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795979687930_658",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "שלום, תמסרי למנחה אמש שנכנס סכום כסף בשביל הקרדיטים. תמסרי לו את זה גם במייל וגם תשאירי לו כאן במערכת בקשת תודה. תודה.",
+        "transcript": "שלום, תמסרי למנחה אמש שנכנס סכום כסף בשביל הקרדיטים. תמסרי לו את זה גם במייל וגם תשאירי לו כאן במערכת בקשת תודה. תודה.",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-29T19:14:47.930Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795972874382_463",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "אוקיי, תמסרי למנחם שפרידמן חיפש אותו בדחיפות שיש תקציב. לא בדחיפות. הוא חיפש אותו אבל לעדכן אותו שיש תקציב.",
+        "transcript": "אוקיי, תמסרי למנחם שפרידמן חיפש אותו בדחיפות שיש תקציב. לא בדחיפות. הוא חיפש אותו אבל לעדכן אותו שיש תקציב.",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-29T17:21:14.382Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795896670013_527",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "תוכלי למסור לו שמשה פרידמן חיפש אותו",
+        "transcript": "תוכלי למסור לו שמשה פרידמן חיפש אותו",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T20:11:10.013Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795894327800_938",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "מה רשמת מה הפנייה | כן את יכולה להעביר לו הודעה שמשה לייב פרידמן חיפש אותו בדחיפות | את שמעת מה אמרתי לך | Thank you.",
+        "transcript": "Thank you.",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T19:32:07.800Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795894303620_195",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "שלום את יכולה למסור למנחם הודעה אולי | מה רשמת מה הפנייה | כן את יכולה להעביר לו הודעה שמשה לייב פרידמן חיפש אותו בדחיפות | את שמעת מה אמרתי לך",
+        "transcript": "את שמעת מה אמרתי לך",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T19:31:43.620Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795894240984_926",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "שלום את יכולה למסור למנחם הודעה אולי | מה רשמת מה הפנייה | כן את יכולה להעביר לו הודעה שמשה לייב פרידמן חיפש אותו בדחיפות",
+        "transcript": "כן את יכולה להעביר לו הודעה שמשה לייב פרידמן חיפש אותו בדחיפות",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T19:30:40.984Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795894217656_304",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "שלום את יכולה למסור למנחם הודעה אולי | מה רשמת מה הפנייה",
+        "transcript": "מה רשמת מה הפנייה",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T19:30:17.656Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795894196662_143",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "שלום את יכולה למסור למנחם הודעה אולי",
+        "transcript": "שלום את יכולה למסור למנחם הודעה אולי",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T19:29:56.662Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795893956057_733",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "Subtitles by the Amara.org community",
+        "transcript": "Subtitles by the Amara.org community",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T19:25:56.057Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795889408717_388",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "שלום תמסרי לו שמשה פרידמן חיפש אותו בדחיפות כבר הרבה פעמים הרבה מאוד פעמים תודה | תעביר אותו למנהל ותשמרי אותו כאן | קוראים לי מוישי פרידמן מספר טלפון שלי 0533131310 | אני אמרתי לך כבר את כל פרטי הפנייה אני רוצה שתעבירי את הפנייה הזאתי במהירות",
+        "transcript": "אני אמרתי לך כבר את כל פרטי הפנייה אני רוצה שתעבירי את הפנייה הזאתי במהירות",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T18:10:08.717Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795889381967_737",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "אני רוצה שתעבירי דחוף את הפנייה | שלום תמסרי לו שמשה פרידמן חיפש אותו בדחיפות כבר הרבה פעמים הרבה מאוד פעמים תודה | תעביר אותו למנהל ותשמרי אותו כאן | קוראים לי מוישי פרידמן מספר טלפון שלי 0533131310",
+        "transcript": "קוראים לי מוישי פרידמן מספר טלפון שלי 0533131310",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T18:09:41.967Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795889316976_577",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "שלום לא הבנתי מה תעשי | אני רוצה שתמסור | אני רוצה שתעבירי דחוף את הפנייה | שלום תמסרי לו שמשה פרידמן חיפש אותו בדחיפות כבר הרבה פעמים הרבה מאוד פעמים תודה",
+        "transcript": "שלום תמסרי לו שמשה פרידמן חיפש אותו בדחיפות כבר הרבה פעמים הרבה מאוד פעמים תודה",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T18:08:36.976Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795887953994_263",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "שלום לא הבנתי מה תעשי | אני רוצה שתמסור | אני רוצה שתעבירי דחוף את הפנייה | אני רוצה למסור פנייה כן",
+        "transcript": "אני רוצה למסור פנייה כן",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T17:45:53.994Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795887879762_992",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "תמסרי לו שמושי פרידמן חיפש אותו בדחיפות | כן | שלום לא הבנתי מה תעשי | אני רוצה שתמסור",
+        "transcript": "אני רוצה שתמסור",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T17:44:39.762Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795880534795_699",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "אני שואל אותך אם אני אומר לך שתגידי לו שיחזור למשה פרידמן אז מה את אומרת לו | תמסרי לו שמושי פרידמן חיפש אותו בדחיפות | כן | כן 0533131310",
+        "transcript": "כן 0533131310",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T15:42:14.795Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795880479330_748",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "אני אומר תגידי למנגל קוק שמשה לייב פרידמן חיפש אותו בדחיפות | מה תגידי למשה לב את יכולה להגיד לי שניה | אני שואל אותך אם אני אומר לך שתגידי לו שיחזור למשה פרידמן אז מה את אומרת לו | תמסרי לו שמושי פרידמן חיפש אותו בדחיפות",
+        "transcript": "תמסרי לו שמושי פרידמן חיפש אותו בדחיפות",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-28T15:41:19.331Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795778657491_208",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "אני אומר תגידי למנגל קוק שמשה לייב פרידמן חיפש אותו בדחיפות | מה תגידי למשה לב את יכולה להגיד לי שניה | אני שואל אותך אם אני אומר לך שתגידי לו שיחזור למשה פרידמן אז מה את אומרת לו | שלום את יכולה למסור לו שמשה לי פרסום בקשר לעדכונים חדשים על מודל המזכיר הוירטואלי",
+        "transcript": "שלום את יכולה למסור לו שמשה לי פרסום בקשר לעדכונים חדשים על מודל המזכיר הוירטואלי",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-27T11:24:17.491Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795775686387_211",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "אני אומר תגידי למנגל קוק שמשה לייב פרידמן חיפש אותו בדחיפות | מה תגידי למשה לב את יכולה להגיד לי שניה | אני שואל אותך אם אני אומר לך שתגידי לו שיחזור למשה פרידמן אז מה את אומרת לו | אבל מי למי את תעבירי את ההודעה",
+        "transcript": "אבל מי למי את תעבירי את ההודעה",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-27T10:34:46.387Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795775654469_114",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "תמסרי לו שמשה לייב פרידמן חיפש אותו בדחיפות | אני אומר תגידי למנגל קוק שמשה לייב פרידמן חיפש אותו בדחיפות | מה תגידי למשה לב את יכולה להגיד לי שניה | אני שואל אותך אם אני אומר לך שתגידי לו שיחזור למשה פרידמן אז מה את אומרת לו",
+        "transcript": "אני שואל אותך אם אני אומר לך שתגידי לו שיחזור למשה פרידמן אז מה את אומרת לו",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-27T10:34:14.469Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795775629730_67",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "תמסרי לו שמשה לייב פרידמן חיפש אותו בדחיפות | אני אומר תגידי למנגל קוק שמשה לייב פרידמן חיפש אותו בדחיפות | מה תגידי למשה לב את יכולה להגיד לי שניה",
+        "transcript": "מה תגידי למשה לב את יכולה להגיד לי שניה",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-27T10:33:49.730Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795775609656_743",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "תמסרי לו שמשה לייב פרידמן חיפש אותו בדחיפות | אני אומר תגידי למנגל קוק שמשה לייב פרידמן חיפש אותו בדחיפות",
+        "transcript": "אני אומר תגידי למנגל קוק שמשה לייב פרידמן חיפש אותו בדחיפות",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-27T10:33:29.656Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795775580729_877",
+        "ext": "1",
+        "callerPhone": "0553270776",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0553270776)",
+        "summary": "תמסרי לו שמשה לייב פרידמן חיפש אותו בדחיפות",
+        "transcript": "תמסרי לו שמשה לייב פרידמן חיפש אותו בדחיפות",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-27T10:33:00.729Z",
+        "emailSent": true
+      },
+      {
+        "id": "inq_1795774867374_191",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "callerName": "מתקשר",
+        "subject": "פנייה חדשה מאת מתקשר (0533155447)",
+        "summary": "לא תודה | כן אני רוצה למסור לו שיצחק חיפש אותו בדחיפות | משה לייב פריד | יצחק חיפש אותו",
+        "transcript": "יצחק חיפש אותו",
+        "urgency": "רגילה",
+        "createdAt": "2026-11-27T10:21:07.374Z",
+        "emailSent": true
+      }
+    ],
+    "collectedRecordings": [],
+    "publications": []
+  },
+  "0772248962": {
+    "id": "0772248962",
+    "name": "עדכונים",
+    "tokenSalt": "eec438f334d19ce718619c029e4a45f4",
+    "tokenHash": "47364090e19df38383ecd81d2e9b533d615a07e95fdcb94713da5e21fc01553f",
+    "yemotNumber": "0772248962",
+    "yemotPassword": "317304103",
+    "dailyCallLimit": 200,
+    "callsToday": 1,
+    "lastCallDay": "2026-12-04",
+    "yemotChatExt": "1",
+    "yemotAdminExt": "5",
+    "apiLinkSecret": "5529ebc7abb4b949b06a9081",
+    "governance": {
+      "authorized": true,
+      "roleMode": "manager_choice",
+      "lockedFields": [],
+      "notes": "",
+      "createdBySuperAdminAt": "2026-12-03T23:07:38.201Z"
+    },
+    "config": {
+      "enabled": true,
+      "role": "voice_collector",
+      "businessName": "",
+      "businessInfo": "",
+      "customInstructions": "",
+      "topicsMode": "all",
+      "topics": [],
+      "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+      "style": "brief",
+      "voice": {
+        "provider": "auto",
+        "name": "he-IL-Chirp3-HD-Charon",
+        "speakingRate": 0.95,
+        "expressiveness": "broadcast"
+      },
+      "greeting": "אנא הקלט את הודעתך ובסיום הקש סולמית.",
+      "goodbye": "תודה רבה ולהתראות.",
+      "consentMessage": "",
+      "access": {
+        "mode": "all",
+        "numbers": []
+      },
+      "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+      "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+      "schedule": {
+        "enabled": false,
+        "tz": "Asia/Jerusalem",
+        "days": [
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": true,
+            "from": "08:00",
+            "to": "20:00"
+          },
+          {
+            "open": false,
+            "from": "08:00",
+            "to": "20:00"
+          }
+        ]
+      },
+      "tools": {
+        "email": true,
+        "fax": false,
+        "images": true,
+        "songs": true,
+        "videos": true,
+        "documents": true
+      },
+      "maxMinutes": 10,
+      "useNikud": true,
+      "yemotChatExt": "1",
+      "yemotAdminExt": "5",
+      "notificationEmail": "izmmlf@gmail.com",
+      "ownerPhones": [],
+      "autoSyncYemot": false,
+      "handsFreeMode": true,
+      "handsFreeAutoStopSec": 2,
+      "instantBargeIn": true,
+      "roleParams": {
+        "receptionist": {
+          "ownerName": "",
+          "ownerTitle": "מנהל המשרד",
+          "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+          "collectFields": "תוכן ההודעה או מטרת הפנייה (ושם המתקשר אם ציין אותו)",
+          "faqAnswers": "",
+          "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+          "sendSummaryNote": true
+        },
+        "sales": {
+          "productsCatalog": "",
+          "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+          "currentPromo": "",
+          "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+          "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+          "persuasionStyle": "charismatic"
+        },
+        "customer_service": {
+          "supportedServices": "",
+          "troubleshootingGuide": "",
+          "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+          "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+          "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+          "empathyLevel": "high"
+        },
+        "free_chat": {
+          "botPersonaName": "רובי",
+          "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+          "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+          "contentFilterLevel": "strict_kosher",
+          "conversationMode": "warm_friend"
+        },
+        "voice_collector": {
+          "documentType": "newsletter",
+          "outputFormat": "pdf",
+          "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+          "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+          "documentTitlePrefix": "עלון ועדכוני המערכת",
+          "afterRecordAction": "hangup",
+          "returnToExt": "/",
+          "recordMaxSec": 180,
+          "recipientEmails": [],
+          "clearAfterPublish": false,
+          "scheduleEnabled": false,
+          "scheduleFrequency": "weekly",
+          "scheduleDayOfWeek": 5,
+          "scheduleDayOfMonth": 1,
+          "scheduleTime": "09:00",
+          "lastScheduledSentAt": ""
+        }
+      }
+    },
+    "extensions": {
+      "1": {
+        "enabled": true,
+        "role": "voice_collector",
+        "businessName": "",
+        "businessInfo": "",
+        "customInstructions": "",
+        "topicsMode": "all",
+        "topics": [],
+        "offTopicReply": "סליחה, בנושא הזה אני לא יכול לעזור. אפשר לעזור במשהו אחר?",
+        "style": "brief",
+        "voice": {
+          "provider": "auto",
+          "name": "he-IL-Chirp3-HD-Charon",
+          "speakingRate": 0.95,
+          "expressiveness": "broadcast"
+        },
+        "greeting": "אנא הקלט את הודעתך ובסיום הקש סולמית.",
+        "goodbye": "תודה רבה ולהתראות.",
+        "consentMessage": "",
+        "access": {
+          "mode": "all",
+          "numbers": []
+        },
+        "deniedMessage": "מצטערים, אין לך הרשאה להשתמש בשירות זה.",
+        "closedMessage": "השירות סגור כעת. אנא חזרו בשעות הפעילות.",
+        "schedule": {
+          "enabled": false,
+          "tz": "Asia/Jerusalem",
+          "days": [
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": true,
+              "from": "08:00",
+              "to": "20:00"
+            },
+            {
+              "open": false,
+              "from": "08:00",
+              "to": "20:00"
+            }
+          ]
+        },
+        "tools": {
+          "email": true,
+          "fax": false,
+          "images": true,
+          "songs": true,
+          "videos": true,
+          "documents": true
+        },
+        "maxMinutes": 10,
+        "useNikud": true,
+        "yemotChatExt": "1",
+        "yemotAdminExt": "5",
+        "notificationEmail": "izmmlf@gmail.com",
+        "ownerPhones": [],
+        "autoSyncYemot": false,
+        "handsFreeMode": true,
+        "handsFreeAutoStopSec": 2,
+        "instantBargeIn": true,
+        "roleParams": {
+          "receptionist": {
+            "ownerName": "",
+            "ownerTitle": "מנהל המשרד",
+            "availabilityStatus": "נמצא בפגישה ואינו פנוי כרגע למענה ישיר",
+            "collectFields": "תוכן ההודעה או מטרת הפנייה (ושם המתקשר אם ציין אותו)",
+            "faqAnswers": "",
+            "urgentPolicy": "במקרה דחוף במיוחד, ציין שהפנייה תסומן כדחופה ותועבר לטיפול מיידי.",
+            "sendSummaryNote": true
+          },
+          "sales": {
+            "productsCatalog": "",
+            "uniqueSellingPoints": "שירות אישי ומקצועי, איכות ללא פשרות, מחיר משתלם ואחריות מלאה",
+            "currentPromo": "",
+            "objectionHandling": "אם הלקוח אומר שיקר - הדגש את הערך והחיסכון לטווח ארוך. אם מבקש לחשוב - הצע לשריין לו את ההטבה ללא התחייבות.",
+            "closingGoal": "קבלת אישור עקרוני מהלקוח או תיאום שיחת סגירה עם נציג בכיר",
+            "persuasionStyle": "charismatic"
+          },
+          "customer_service": {
+            "supportedServices": "",
+            "troubleshootingGuide": "",
+            "refundWarrantyPolicy": "בדיקת זכאות להחזר או החלפה בהתאם לתקנון השירות ובגישה הוגנת ללקוח",
+            "escalationPolicy": "אם הבעיה דורשת בדיקה טכנית מעמיקה, קח פרטים מלאים והבטח חזרה של נציג בכיר",
+            "slaPromise": "חזרה תוך 24 שעות בימי עסקים",
+            "empathyLevel": "high"
+          },
+          "free_chat": {
+            "botPersonaName": "רובי",
+            "personaBackground": "בן שיח חכם, שנון, נעים הליכות, בעל ידע עשיר בתורה, מדע, היסטוריה, טכנולוגיה וחיי היום-יום",
+            "favoriteTopics": "חדשות מעניינות, חידות, סיפורים, ייעוץ יומיומי, מדע והעשרה",
+            "contentFilterLevel": "strict_kosher",
+            "conversationMode": "warm_friend"
+          },
+          "voice_collector": {
+            "documentType": "newsletter",
+            "outputFormat": "pdf",
+            "writingStyle": "עלוני, מרתק, ברור ומכבד בעברית תקנית ועשירה",
+            "writingInstructions": "אחד את כל ההקלטות והדיווחים למסמך מסודר עם כותרות משנה ברורות, שפה קולחת, עריכה לשונית מלאה וללא השמטת פרטים חשובים מהדוברים.",
+            "documentTitlePrefix": "עלון ועדכוני המערכת",
+            "afterRecordAction": "hangup",
+            "returnToExt": "/",
+            "recordMaxSec": 180,
+            "recipientEmails": [],
+            "clearAfterPublish": false,
+            "scheduleEnabled": false,
+            "scheduleFrequency": "weekly",
+            "scheduleDayOfWeek": 5,
+            "scheduleDayOfMonth": 1,
+            "scheduleTime": "09:00",
+            "lastScheduledSentAt": ""
+          }
+        }
+      }
+    },
+    "memory": {},
+    "extensionMemories": {
+      "1": {}
+    },
+    "updatedAt": "2026-12-04T00:36:37.365Z",
+    "inquiries": [],
+    "collectedRecordings": [
+      {
+        "id": "rec_1796343070600_6fb20a",
+        "ext": "1",
+        "callerPhone": "0533155447",
+        "transcript": "עדכון מטורף.",
+        "createdAt": "2026-12-04T00:11:10.600Z",
+        "status": "new",
+        "updatedAt": "2026-12-04T00:36:37.363Z"
+      }
+    ],
+    "publications": [],
+    "adminSystemPassword": "317304103",
+    "yemotSyncedAt": "2026-12-03T23:16:30.784Z",
+    "adminSystemNumber": "0772610845"
   }
 }

@@ -16,6 +16,12 @@ import {
   Save,
   PhoneForwarded,
   Trash2,
+  Mail,
+  Image as ImageIcon,
+  Music,
+  Video,
+  FileText,
+  Lock,
 } from 'lucide-react';
 import {
   RoleType,
@@ -23,10 +29,13 @@ import {
   DEFAULT_PRESETS,
   DEFAULT_ROLE_PARAMS,
   DEFAULT_VOICES,
+  LockableSettingKey,
   RoleSpecificParams,
   STYLE_LABELS,
   TenantConfig,
   TenantStatus,
+  VoiceExpressivenessLevel,
+  VoiceProviderPreference,
 } from '../types';
 import { deleteCallerMemory, previewTts, setupYemotExtensionAuto, updateConfig } from '../api';
 import { SecretsCard } from './SecretsCard';
@@ -41,7 +50,9 @@ interface OverviewScreenProps {
   onStatusRefresh: () => Promise<void>;
   onConfigUpdate: (next: TenantConfig) => void;
   onSwitchExt: (ext: string) => Promise<void>;
-  onNavigate: (tab: 'overview' | 'settings' | 'yemot' | 'privacy') => void;
+  onNavigate: (
+    tab: 'overview' | 'settings' | 'recordings' | 'manager_inquiries' | 'yemot' | 'privacy'
+  ) => void;
   onNotify: (type: 'success' | 'error', text: string) => void;
 }
 
@@ -67,6 +78,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   const [quickRole, setQuickRole] = useState<RoleType>(config.role);
   const [quickStyle, setQuickStyle] = useState<StyleType>(config.style);
   const [quickVoice, setQuickVoice] = useState<string>(config.voice.name);
+  const [quickVoiceProvider, setQuickVoiceProvider] = useState<VoiceProviderPreference>(
+    config.voice.provider || 'auto'
+  );
+  const [quickVoiceExpressiveness, setQuickVoiceExpressiveness] =
+    useState<VoiceExpressivenessLevel>(config.voice.expressiveness || 'natural');
   const [quickBusinessName, setQuickBusinessName] = useState<string>(config.businessName || '');
   const [quickGreeting, setQuickGreeting] = useState<string>(config.greeting || '');
   const [quickRoleParams, setQuickRoleParams] = useState<RoleSpecificParams>(
@@ -80,8 +96,31 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     config.handsFreeMode !== false
   );
   const [quickHandsFreeSec, setQuickHandsFreeSec] = useState<number>(
-    config.handsFreeAutoStopSec || 6
+    config.handsFreeAutoStopSec || 2
   );
+  const [quickInstantBargeIn, setQuickInstantBargeIn] = useState<boolean>(
+    config.instantBargeIn !== false
+  );
+  const [quickTools, setQuickTools] = useState({
+    email: config.tools.email !== false,
+    images: config.tools.images !== false,
+    songs: config.tools.songs !== false,
+    videos: config.tools.videos !== false,
+    documents: config.tools.documents !== false,
+  });
+
+  const isLocked = (key: LockableSettingKey): boolean => {
+    if (key === 'role' && status.governance?.roleMode === 'locked') return true;
+    return Boolean(status.governance?.lockedFields?.includes(key));
+  };
+
+  const renderLockedBadge = (key: LockableSettingKey) =>
+    isLocked(key) ? (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-bold">
+        <Lock className="w-3 h-3" />
+        נעול ע״י מנהל ראשי
+      </span>
+    ) : null;
 
   const handleQuickVoicePreview = async (voiceToTest?: string) => {
     const vName = voiceToTest || quickVoice;
@@ -91,7 +130,12 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       const sample =
         quickGreeting.trim() ||
         'שלום וברכה, כך הקול שלי נשמע במענה הטלפוני של המערכת.';
-      const res = await previewTts(tenantId, token, vName, sample);
+      const res = await previewTts(tenantId, token, vName, sample, {
+        speakingRate: config.voice.speakingRate,
+        provider: quickVoiceProvider,
+        expressiveness: quickVoiceExpressiveness,
+        useNikud: config.useNikud,
+      });
       if (res.base64) {
         const url = `data:${res.mime || 'audio/wav'};base64,${res.base64}`;
         setPreviewAudioUrl(url);
@@ -110,10 +154,20 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     setQuickRole(config.role);
     setQuickStyle(config.style);
     setQuickVoice(config.voice.name);
+    setQuickVoiceProvider(config.voice.provider || 'auto');
+    setQuickVoiceExpressiveness(config.voice.expressiveness || 'natural');
     setQuickBusinessName(config.businessName || '');
     setQuickGreeting(config.greeting || '');
     setQuickHandsFreeMode(config.handsFreeMode !== false);
-    setQuickHandsFreeSec(config.handsFreeAutoStopSec || 6);
+    setQuickHandsFreeSec(config.handsFreeAutoStopSec || 2);
+    setQuickInstantBargeIn(config.instantBargeIn !== false);
+    setQuickTools({
+      email: config.tools.email !== false,
+      images: config.tools.images !== false,
+      songs: config.tools.songs !== false,
+      videos: config.tools.videos !== false,
+      documents: config.tools.documents !== false,
+    });
     setQuickRoleParams({
       receptionist: {
         ...DEFAULT_ROLE_PARAMS.receptionist,
@@ -130,6 +184,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       free_chat: {
         ...DEFAULT_ROLE_PARAMS.free_chat,
         ...(config.roleParams?.free_chat || {}),
+      },
+      voice_collector: {
+        ...DEFAULT_ROLE_PARAMS.voice_collector,
+        ...(config.roleParams?.voice_collector || {}),
       },
     });
   }, [config, activeExt]);
@@ -229,24 +287,28 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     e.preventDefault();
     setSavingQuickConfig(true);
     try {
-      const next = await updateConfig(
-        tenantId,
-        token,
-        {
-          role: quickRole,
-          style: quickStyle,
-          businessName: quickBusinessName,
-          greeting: quickGreeting,
-          voice: {
-            ...config.voice,
-            name: quickVoice,
-          },
-          roleParams: quickRoleParams,
-          handsFreeMode: quickHandsFreeMode,
-          handsFreeAutoStopSec: quickHandsFreeSec,
-        },
-        activeExt
-      );
+      const patch: Partial<TenantConfig> = {};
+      if (!isLocked('role')) patch.role = quickRole;
+      if (!isLocked('style')) patch.style = quickStyle;
+      if (!isLocked('businessInfo')) patch.businessName = quickBusinessName;
+      if (!isLocked('messages')) patch.greeting = quickGreeting;
+      if (!isLocked('voice')) {
+        patch.voice = {
+          ...config.voice,
+          name: quickVoice,
+          provider: quickVoiceProvider,
+          expressiveness: quickVoiceExpressiveness,
+        };
+      }
+      if (!isLocked('roleParams')) patch.roleParams = quickRoleParams;
+      if (!isLocked('handsFree')) {
+        patch.handsFreeMode = quickHandsFreeMode;
+        patch.handsFreeAutoStopSec = quickHandsFreeSec;
+        patch.instantBargeIn = quickInstantBargeIn;
+      }
+      if (!isLocked('tools')) patch.tools = quickTools;
+
+      const next = await updateConfig(tenantId, token, patch, activeExt);
       onConfigUpdate(next);
       await onStatusRefresh();
       onNotify('success', `הגדרות ${extLabel} נשמרו לצמיתות וסונכרנו לימות המשיח.`);
@@ -300,11 +362,12 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               רענון נתונים
             </button>
 
+            {renderLockedBadge('enabled')}
             <button
               type="button"
               onClick={handleToggleEnabled}
-              disabled={togglingStatus}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+              disabled={togglingStatus || isLocked('enabled')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl transition-all cursor-pointer disabled:opacity-60 ${
                 config.enabled
                   ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25'
                   : 'bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25'
@@ -354,6 +417,40 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Active Vault Engines Acceleration Strip */}
+        {status.vaultCapabilities && (
+          <div className="p-4 rounded-2xl bg-gradient-to-l from-amber-500/15 via-slate-900/90 to-emerald-500/15 border border-amber-400/35 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-extrabold text-amber-300">
+                ⚡ האצת מפתחות הכספת פעילה במערכת זו ({status.vaultCapabilities.totalVoicesAvailable} קולות אנושיים • {status.vaultCapabilities.activeKeyCount} מנועי כספת פעילים)
+              </div>
+              <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
+                דיבור רציף + זיהוי מהיר פעיל
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+              <div className="p-2 rounded-xl bg-black/30 border border-white/10">
+                <span className="text-amber-300 font-bold">קולות פעילים: </span>
+                <span className="text-slate-200">
+                  {status.vaultCapabilities.activeTtsEngines.join(' • ')}
+                </span>
+              </div>
+              <div className="p-2 rounded-xl bg-black/30 border border-white/10">
+                <span className="text-emerald-300 font-bold">תמלול דיבור מהיר: </span>
+                <span className="text-slate-200">
+                  {status.vaultCapabilities.activeSttEngines.join(' • ')}
+                </span>
+              </div>
+              <div className="p-2 rounded-xl bg-black/30 border border-white/10">
+                <span className="text-cyan-300 font-bold">מוח ושיחה רציפה: </span>
+                <span className="text-slate-200">
+                  {status.vaultCapabilities.activeChatEngines.join(' • ')}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Multi-Extension Switcher Grid */}
         <div className="pt-2 space-y-3">
@@ -433,10 +530,13 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               onSubmit={handleCreateExtensionWithRole}
               className="p-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.015] flex flex-col justify-between gap-2.5"
             >
-              <div className="space-y-2">
-                <div className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
-                  <Plus className="w-3.5 h-3.5" />
-                  פתיחת שלוחה נוספת
+              <fieldset disabled={isLocked('extensions')} className="space-y-2 disabled:opacity-60">
+                <div className="text-xs font-extrabold text-amber-300 flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Plus className="w-3.5 h-3.5" />
+                    פתיחת שלוחה נוספת
+                  </span>
+                  {renderLockedBadge('extensions')}
                 </div>
                 <input
                   type="text"
@@ -457,15 +557,14 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                     </option>
                   ))}
                 </select>
-              </div>
-
-              <button
-                type="submit"
-                disabled={creatingExt}
-                className="w-full py-1.5 text-xs btn-glow rounded-lg cursor-pointer"
-              >
-                {creatingExt ? 'מגדיר שלוחה...' : 'צור וחבר שלוחה'}
-              </button>
+                <button
+                  type="submit"
+                  disabled={creatingExt || isLocked('extensions')}
+                  className="w-full py-1.5 text-xs btn-glow rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  {creatingExt ? 'מגדיר שלוחה...' : 'צור וחבר שלוחה'}
+                </button>
+              </fieldset>
             </form>
           </div>
         </div>
@@ -515,11 +614,14 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         </div>
 
         {/* Role Selector */}
-        <div>
-          <label className="block text-xs font-bold text-slate-300 mb-2.5">
-            סוג הנציג ב{extLabel}
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <fieldset disabled={isLocked('role')} className="disabled:opacity-65">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <label className="block text-xs font-bold text-slate-300">
+              סוג הנציג ב{extLabel}
+            </label>
+            {renderLockedBadge('role')}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {[
               {
                 id: 'receptionist' as RoleType,
@@ -545,14 +647,21 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 desc: 'שיחה פתוחה, ייעוץ, העשרה וסיפורים עם סינון תוכן מותאם',
                 icon: <MessageSquare className="w-4 h-4" />,
               },
+              {
+                id: 'voice_collector' as RoleType,
+                label: 'קליטת הקלטות והפקת עלון',
+                desc: 'הקלטת הודעה אחת למאזין, תמלול וייצוא עלון/כתבה/מסמך למייל',
+                icon: <FileText className="w-4 h-4" />,
+              },
             ].map((roleOpt) => {
               const active = quickRole === roleOpt.id;
               return (
                 <button
                   key={roleOpt.id}
                   type="button"
+                  disabled={isLocked('role')}
                   onClick={() => setQuickRole(roleOpt.id)}
-                  className={`p-4 rounded-2xl border text-right transition-all cursor-pointer ${
+                  className={`p-4 rounded-2xl border text-right transition-all cursor-pointer disabled:cursor-not-allowed ${
                     active
                       ? 'bg-amber-500/10 border-amber-400/60 text-white'
                       : 'glass-subcard text-slate-300 hover:border-white/20'
@@ -570,14 +679,17 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               );
             })}
           </div>
-        </div>
+        </fieldset>
 
         {/* Voice, Style & Business Name */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
-              סגנון דיבור
-            </label>
+          <fieldset disabled={isLocked('style')} className="disabled:opacity-65">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="block text-xs font-bold text-slate-300">
+                סגנון דיבור
+              </label>
+              {renderLockedBadge('style')}
+            </div>
             <select
               value={quickStyle}
               onChange={(e) => setQuickStyle(e.target.value as StyleType)}
@@ -589,12 +701,13 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 </option>
               ))}
             </select>
-          </div>
+          </fieldset>
 
-          <div>
+          <fieldset disabled={isLocked('voice')} className="disabled:opacity-65">
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-amber-300">
-                קול הנציג ({DEFAULT_VOICES.length} קולות אולפן)
+              <label className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <span>קול הנציג ({DEFAULT_VOICES.length} קולות אולפן)</span>
+                {renderLockedBadge('voice')}
               </label>
               <button
                 type="button"
@@ -623,21 +736,69 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               }}
               className="w-full px-3.5 py-2.5 text-xs font-bold glass-input rounded-xl cursor-pointer"
             >
-              {DEFAULT_VOICES.map((v) => (
-                <option key={v.name} value={v.name} className="bg-slate-900 text-white">
-                  {v.label}
-                </option>
-              ))}
+              {[
+                {
+                  cat: 'elevenlabs_male',
+                  title: '⭐ קולות פרימיום אנושיים — ElevenLabs Human V3 (גברים)',
+                },
+                {
+                  cat: 'elevenlabs_female',
+                  title: '⭐ קולות פרימיום אנושיים — ElevenLabs Human V3 (נשים)',
+                },
+                {
+                  cat: 'studio_male_a',
+                  title: '🎙️ גוגל סטודיו Chirp3-HD — גברים (סמכותיים ועסקיים)',
+                },
+                {
+                  cat: 'studio_male_b',
+                  title: '🎙️ גוגל סטודיו Chirp3-HD — גברים (שיחתיים ולבביים)',
+                },
+                {
+                  cat: 'studio_female_a',
+                  title: '🎙️ גוגל סטודיו Chirp3-HD — נשים (מקצועיות וייצוגיות)',
+                },
+                {
+                  cat: 'studio_female_b',
+                  title: '🎙️ גוגל סטודיו Chirp3-HD — נשים (דינמיות ונעימות)',
+                },
+                {
+                  cat: 'openai_azure',
+                  title: '🌐 קולות OpenAI Realtime HD & Microsoft Azure HD',
+                },
+              ].map((group) => {
+                const groupVoices = DEFAULT_VOICES.filter((v) => v.category === group.cat);
+                if (groupVoices.length === 0) return null;
+                return (
+                  <optgroup
+                    key={group.cat}
+                    label={group.title}
+                    className="bg-slate-950 text-amber-300 font-bold"
+                  >
+                    {groupVoices.map((v) => (
+                      <option
+                        key={v.name}
+                        value={v.name}
+                        className="bg-slate-900 text-white font-normal"
+                      >
+                        {v.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
             {previewAudioUrl && (
               <audio controls src={previewAudioUrl} className="mt-2 h-8 w-full rounded-lg" />
             )}
-          </div>
+          </fieldset>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
-              שם העסק או השלוחה
-            </label>
+          <fieldset disabled={isLocked('businessInfo')} className="disabled:opacity-65">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="block text-xs font-bold text-slate-300">
+                שם העסק או השלוחה
+              </label>
+              {renderLockedBadge('businessInfo')}
+            </div>
             <input
               type="text"
               value={quickBusinessName}
@@ -645,62 +806,219 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               placeholder="למשל: משרד עו״ד כהן"
               className="w-full px-3.5 py-2.5 text-xs glass-input rounded-xl"
             />
-          </div>
+          </fieldset>
         </div>
 
-        {/* Natural Hands-Free Conversation Mode */}
-        <div className="p-4 rounded-2xl glass-subcard flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Quick Voice Engine & Expressiveness Row */}
+        <fieldset disabled={isLocked('voice')} className="grid grid-cols-1 md:grid-cols-2 gap-4 disabled:opacity-65">
           <div>
-            <div className="text-xs font-extrabold text-white">
-              שיחה טבעית רציפה (ללא הקשה על # בסיום דיבור)
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              זיהוי אוטומטי של סיום הדיבור ומענה מיידי, כולל אפשרות לקטוע את הנציג תוך כדי תשובה.
-            </p>
+            <label className="block text-xs font-bold text-amber-300 mb-1.5">
+              מנוע קול מועדף (בהתאם למפתחות הכספת)
+            </label>
+            <select
+              value={quickVoiceProvider}
+              onChange={(e) => {
+                setQuickVoiceProvider(e.target.value as VoiceProviderPreference);
+                setPreviewAudioUrl(null);
+              }}
+              className="w-full px-3.5 py-2 text-xs font-bold glass-input rounded-xl cursor-pointer"
+            >
+              <option value="auto" className="bg-slate-900 text-white">
+                אוטומטי חכם (מומלץ — ElevenLabs V3 כשאקטיבי בכספת + גיבוי רב-שכבתי)
+              </option>
+              <option value="elevenlabs" className="bg-slate-900 text-white">
+                ElevenLabs Human V3 בלבד (אינטונציה אנושית ישראלית חיה)
+              </option>
+              <option value="google" className="bg-slate-900 text-white">
+                Google AI Studio / Cloud Chirp3-HD
+              </option>
+              <option value="openai" className="bg-slate-900 text-white">
+                OpenAI Realtime Audio HD (Onyx / Nova / Shimmer)
+              </option>
+              <option value="azure" className="bg-slate-900 text-white">
+                Microsoft Azure Neural HD (אברי / הילה)
+              </option>
+            </select>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+
+          <div>
+            <label className="block text-xs font-bold text-cyan-300 mb-1.5">
+              רמת רגש והבעה בקול (ניתן לשינוי גם בטלפון בתפריט 3 מקש 6)
+            </label>
+            <select
+              value={quickVoiceExpressiveness}
+              onChange={(e) => {
+                setQuickVoiceExpressiveness(e.target.value as VoiceExpressivenessLevel);
+                setPreviewAudioUrl(null);
+              }}
+              className="w-full px-3.5 py-2 text-xs font-bold glass-input rounded-xl cursor-pointer"
+            >
+              <option value="natural" className="bg-slate-900 text-white">
+                טבעי ומאוזן (מומלץ לשיחה יומיומית אנושית)
+              </option>
+              <option value="expressive" className="bg-slate-900 text-white">
+                רגשי, חי ודינמי (אינטונציה חמה ועשירה במיוחד)
+              </option>
+              <option value="broadcast" className="bg-slate-900 text-white">
+                קרייני, רשמי ויציב (חד וברור במיוחד)
+              </option>
+            </select>
+          </div>
+        </fieldset>
+
+        {/* Natural Hands-Free & Instant Barge-In Conversation Mode */}
+        <div className="p-4 rounded-2xl glass-subcard space-y-3 border border-amber-400/20">
+          <fieldset disabled={isLocked('handsFree')} className="space-y-3 disabled:opacity-65">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="text-xs font-extrabold text-white flex flex-wrap items-center gap-2">
+                <span>דיבור רציף אנושי לחלוטין (ללא הקשה על # וללא השהיה)</span>
+                {renderLockedBadge('handsFree')}
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">
+                זיהוי אוטומטי ומהיר של סיום דיבור המתקשר ומענה מיידי של הבוט ללא שום המתנה.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={quickHandsFreeMode}
+                  onChange={(e) => setQuickHandsFreeMode(e.target.checked)}
+                  className="w-4 h-4 accent-amber-400 rounded cursor-pointer"
+                />
+                {quickHandsFreeMode ? 'פעיל' : 'כבוי'}
+              </label>
+              {quickHandsFreeMode && (
+                <select
+                  value={quickHandsFreeSec}
+                  onChange={(e) => setQuickHandsFreeSec(Number(e.target.value))}
+                  className="px-3 py-1.5 text-xs font-bold glass-input rounded-xl cursor-pointer"
+                >
+                  <option value={1} className="bg-slate-900 text-white">
+                    אפס השהיה — רציף ומיידי (שנייה אחת)
+                  </option>
+                  <option value={2} className="bg-slate-900 text-white">
+                    מהיר מאוד וטבעי (2 שניות)
+                  </option>
+                  <option value={4} className="bg-slate-900 text-white">
+                    מאוזן (4 שניות)
+                  </option>
+                  <option value={6} className="bg-slate-900 text-white">
+                    משפטים ארוכים (6 שניות)
+                  </option>
+                </select>
+              )}
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="text-xs font-extrabold text-amber-300">
+                התפרצות חיה לשיחה (Barge-In דו-כיווני — עצירה מיידית של הבוט כשהמתקשר מדבר)
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">
+                כאשר המתקשר מתחיל לדבר תוך כדי דברי הבוט, הבוט עוצר מיידית ומקשיב לו — ממש כמו שיחה אנושית חיה.
+              </p>
+            </div>
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-amber-200 cursor-pointer shrink-0">
               <input
                 type="checkbox"
-                checked={quickHandsFreeMode}
-                onChange={(e) => setQuickHandsFreeMode(e.target.checked)}
+                checked={quickInstantBargeIn}
+                onChange={(e) => setQuickInstantBargeIn(e.target.checked)}
                 className="w-4 h-4 accent-amber-400 rounded cursor-pointer"
               />
-              {quickHandsFreeMode ? 'פעיל' : 'כבוי'}
+              {quickInstantBargeIn ? 'התפרצות חיה פעילה' : 'כבוי'}
             </label>
-            {quickHandsFreeMode && (
-              <select
-                value={quickHandsFreeSec}
-                onChange={(e) => setQuickHandsFreeSec(Number(e.target.value))}
-                className="px-3 py-1.5 text-xs font-bold glass-input rounded-xl cursor-pointer"
-              >
-                <option value={4} className="bg-slate-900 text-white">
-                  תגובה מהירה (4 שניות)
-                </option>
-                <option value={6} className="bg-slate-900 text-white">
-                  מאוזן (6 שניות)
-                </option>
-                <option value={8} className="bg-slate-900 text-white">
-                  משפטים ארוכים (8 שניות)
-                </option>
-                <option value={12} className="bg-slate-900 text-white">
-                  פירוט מורחב (12 שניות)
-                </option>
-              </select>
-            )}
           </div>
+          </fieldset>
+
+          {/* 5 Smart Tools Quick Toggles */}
+          <fieldset disabled={isLocked('tools')} className="pt-3 border-t border-white/10 space-y-2.5 disabled:opacity-65">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-extrabold text-white flex flex-wrap items-center gap-2">
+                <span>יכולות יצירה וכלים חכמים בשלוחה זו (ניתן להפעיל/לכבות גם בטלפון במקש 8):</span>
+                {renderLockedBadge('tools')}
+              </span>
+              <span className="text-[11px] text-amber-300 font-semibold">
+                כלי כבוי מוסתר לחלוטין מהבוט — הוא לא יציע אותו ולא ידע עליו
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              {[
+                {
+                  key: 'email' as const,
+                  label: 'שליחת מיילים',
+                  icon: <Mail className="w-3.5 h-3.5" />,
+                },
+                {
+                  key: 'images' as const,
+                  label: 'יצירת תמונות',
+                  icon: <ImageIcon className="w-3.5 h-3.5" />,
+                },
+                {
+                  key: 'songs' as const,
+                  label: 'יצירת שירים',
+                  icon: <Music className="w-3.5 h-3.5" />,
+                },
+                {
+                  key: 'videos' as const,
+                  label: 'יצירת סרטונים',
+                  icon: <Video className="w-3.5 h-3.5" />,
+                },
+                {
+                  key: 'documents' as const,
+                  label: 'יצירת קבצים',
+                  icon: <FileText className="w-3.5 h-3.5" />,
+                },
+              ].map((toolItem) => {
+                const active = quickTools[toolItem.key];
+                return (
+                  <label
+                    key={toolItem.key}
+                    className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                      active
+                        ? 'bg-amber-500/15 border-amber-400/50 text-white'
+                        : 'bg-black/30 border-white/10 text-slate-400'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={active ? 'text-amber-300' : 'text-slate-500'}>
+                        {toolItem.icon}
+                      </span>
+                      <span>{toolItem.label}</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={active}
+                      onChange={(e) =>
+                        setQuickTools((prev) => ({
+                          ...prev,
+                          [toolItem.key]: e.target.checked,
+                        }))
+                      }
+                      className="w-3.5 h-3.5 accent-amber-400 rounded cursor-pointer"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
         </div>
 
         {/* Role-Specific Parameters Panel */}
         <div className="p-5 rounded-2xl glass-subcard space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="text-xs font-extrabold text-amber-300">
-              פרמטרים ייעודיים עבור {activeRoleLabel}
+            <h3 className="text-xs font-extrabold text-amber-300 flex flex-wrap items-center gap-2">
+              <span>פרמטרים ייעודיים עבור {activeRoleLabel}</span>
+              {renderLockedBadge('roleParams')}
             </h3>
             <span className="text-[11px] text-slate-400">
               ניתן לעדכן גם דרך שלוחת הניהול הטלפונית
             </span>
           </div>
+
+          <fieldset disabled={isLocked('roleParams')} className="space-y-4 disabled:opacity-65">
 
           {quickRole === 'receptionist' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1044,17 +1362,138 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">
-              משפט פתיחה ב{extLabel}
-            </label>
+          {quickRole === 'voice_collector' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/10">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  פעולה לאחר קליטת ההודעה של המאזין
+                </label>
+                <select
+                  value={quickRoleParams.voice_collector.afterRecordAction}
+                  onChange={(e) =>
+                    setQuickRoleParams((prev) => ({
+                      ...prev,
+                      voice_collector: {
+                        ...prev.voice_collector,
+                        afterRecordAction: e.target.value as 'hangup' | 'goto_ext',
+                      },
+                    }))
+                  }
+                  className="w-full px-3.5 py-2.5 text-xs font-bold glass-input rounded-xl cursor-pointer"
+                >
+                  <option value="hangup" className="bg-slate-900 text-white">
+                    השמעת הודעת סיום וניתוק השיחה
+                  </option>
+                  <option value="goto_ext" className="bg-slate-900 text-white">
+                    החזרה לתפריט הראשי / מעבר לשלוחה אחרת
+                  </option>
+                </select>
+              </div>
+
+              {quickRoleParams.voice_collector.afterRecordAction === 'goto_ext' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                    שלוחת יעד בסיום ההקלטה (/ לתפריט ראשי או מספר שלוחה)
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={quickRoleParams.voice_collector.returnToExt}
+                    onChange={(e) =>
+                      setQuickRoleParams((prev) => ({
+                        ...prev,
+                        voice_collector: {
+                          ...prev.voice_collector,
+                          returnToExt: e.target.value,
+                        },
+                      }))
+                    }
+                    placeholder="/ או .. או 1"
+                    className="w-full px-3.5 py-2.5 text-xs glass-input rounded-xl font-mono text-left"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  ברירת מחדל להפקת תוצר
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={quickRoleParams.voice_collector.documentType}
+                    onChange={(e) =>
+                      setQuickRoleParams((prev) => ({
+                        ...prev,
+                        voice_collector: {
+                          ...prev.voice_collector,
+                          documentType: e.target.value as 'newsletter' | 'article' | 'document',
+                        },
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-xs font-bold glass-input rounded-xl cursor-pointer"
+                  >
+                    <option value="newsletter" className="bg-slate-900 text-white">
+                      עלון
+                    </option>
+                    <option value="article" className="bg-slate-900 text-white">
+                      כתבה
+                    </option>
+                    <option value="document" className="bg-slate-900 text-white">
+                      מסמך
+                    </option>
+                  </select>
+                  <select
+                    value={quickRoleParams.voice_collector.outputFormat}
+                    onChange={(e) =>
+                      setQuickRoleParams((prev) => ({
+                        ...prev,
+                        voice_collector: {
+                          ...prev.voice_collector,
+                          outputFormat: e.target.value as 'pdf' | 'word',
+                        },
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-xs font-bold glass-input rounded-xl cursor-pointer"
+                  >
+                    <option value="pdf" className="bg-slate-900 text-white">
+                      PDF
+                    </option>
+                    <option value="word" className="bg-slate-900 text-white">
+                      Word (.docx)
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('recordings')}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 rounded-xl cursor-pointer transition-colors"
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>פתח אולפן ההקלטות והפקת עלונים ({status.collectedRecordingsCount ?? 0})</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          </fieldset>
+
+          <fieldset disabled={isLocked('messages')} className="disabled:opacity-65">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-xs font-bold text-slate-300">
+                משפט פתיחה ב{extLabel}
+              </label>
+              {renderLockedBadge('messages')}
+            </div>
             <input
               type="text"
               value={quickGreeting}
               onChange={(e) => setQuickGreeting(e.target.value)}
               className="w-full px-3.5 py-2.5 text-xs glass-input rounded-xl"
             />
-          </div>
+          </fieldset>
         </div>
       </form>
 
@@ -1194,6 +1633,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         tenantId={tenantId}
         token={token}
         status={status}
+        locked={isLocked('secrets')}
         onStatusRefresh={onStatusRefresh}
         onNotify={onNotify}
       />
